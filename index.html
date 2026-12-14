@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전신 혈자리 지도</title>
+<meta name="claude:search" content="손 증상 지도, 귀 반사 지도, 몸 앞뒤·얼굴·손의 혈자리를 점으로 표시한 인터랙티브 지도. 뒷면에서는 방광경 경락선을 켤 수 있다. 혈자리를 누르면 위치 찾는 법, 전통적인 용도, 연구 근거, 주의사항이 나오고 증상이 풀리는 캐릭터 그림이 움직인다. 잠 깨기, 소화, 두통, 생리통, 허리 통증 같은 목적별로 골라 보고 임신 중 피할 자리도 확인할 수 있다. 지압 가이드, 경혈 도감, 전신 지압점 차트.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6ee,#1d1714);--ink:light-dark(#3a2a22,#f3e7de);--mut:light-dark(#8a6f60,#c2aa9b);--jade:light-dark(#12998a,#5fd6c5);--jadebg:light-dark(#e6f7f3,#1f3330);--dot:light-dark(#ff6b57,#ff8a75);--line:light-dark(#f1dccd,#3c2f28);--card:light-dark(#ffffff,#28201c);--skin:#ffd3b6;--skin2:#e39a76;--coral:light-dark(#ff6b57,#ff8a75);--hair:#3b2a22;--warn:light-dark(#8a4b00,#f2b866);--warnbg:light-dark(#fff3df,#2b2114)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-family:'Jua','Gothic A1',sans-serif;font-weight:400;font-size:clamp(34px,5.4vw,52px);line-height:1.1;margin:0 0 8px}
+h1 em{font-style:normal;color:var(--coral)}
+h2{font-family:'Jua','Gothic A1',sans-serif;font-weight:400;font-size:24px;margin:0 0 10px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top p{margin:0;color:var(--mut);max-width:66ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--card);font-weight:700;box-shadow:0 2px 0 var(--line)}
+.chips button[aria-pressed=true]{background:var(--coral);color:#fff;box-shadow:none}
+.chips button.pg{border-color:var(--warn);color:var(--warn)}
+.chips button.pg[aria-pressed=true]{background:var(--warn);color:var(--bg)}
+</style>
+<header class="band top" style="padding-bottom:12px"><div class="wrap">
+  <h1><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M17 28 C4 19 0 13 0 8 A8 8 0 0 1 17 5 A8 8 0 0 1 34 8 C34 13 30 19 17 28Z" fill="#ff8f80"/></svg>증상별 <em>혈자리</em> 지도<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="margin-left:6px;vertical-align:4px"><path d="M15 0 L18 12 L30 15 L18 18 L15 30 L12 18 L0 15 L12 12Z" fill="#ffc94d"/></svg></h1>
+  <p>손 증상 지도에서 시작해 귀, 얼굴, 몸 앞뒤까지 볼 수 있어요. 목적을 고르거나 점을 누르면 위치 찾는 법, 쓰임새, 연구 근거와 주의사항이 그림과 함께 나와요.</p>
+  <div class="chips" id="chips" role="group" aria-label="목적별 보기"></div>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.mapcard{background:light-dark(#fff1e6,#2a211c);border-radius:28px;padding:14px 12px 8px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border-radius:24px;padding:4px;width:max-content;max-width:100%;box-shadow:0 2px 0 var(--line)}
+.seg button{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:none;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--coral);color:#fff}
+#viewNote{font-size:13px;color:var(--mut);margin:8px 4px 0}
+#map{width:100%;height:auto;display:block;max-height:74vh;margin:0 auto}
+.pt{cursor:pointer}
+.pt .hit{fill:transparent}
+.pt .d{fill:var(--dot);stroke:#fff;stroke-width:2.5}
+.pt.dim{opacity:.25}
+.pt.on .d{fill:var(--jade);animation:pulse 1.6s ease-in-out infinite}
+.pt .lb{font-size:var(--fs,15px);font-weight:800;fill:var(--ink);paint-order:stroke;stroke:light-dark(#fff1e6,#2a211c);stroke-width:5px;stroke-linejoin:round}
+.pill rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.pill text{font-size:15px;font-weight:700;fill:var(--ink)}
+.pt.on .pill rect{stroke:var(--jade);stroke-width:2.5}
+.pt.dim .pill{opacity:.35}
+.pt.dim .lb{display:none}
+.ring{fill:none;stroke:var(--jade);stroke-width:3;opacity:0}
+.pt.press .ring{animation:rip .9s ease-out 2}
+@keyframes rip{0%{r:8px;opacity:.9}100%{r:34px;opacity:0}}
+@keyframes pulse{50%{r:12px}}
+.mer-t{margin:8px 0 0;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #1a8fa0;background:var(--bg);color:#1a8fa0;font-weight:700}
+.mer-t[aria-pressed=true]{background:#1a8fa0;color:#fff}
+.pt.mer .d{stroke-width:1.5;fill:#1a8fa0}
+.pt.mer .lb{display:none}
+.pt.mer.on .lb{display:inline}
+.pt.ear .d{stroke-width:1.5;fill:#1aa6b7}
+.pt.ear.in .d{fill:#d6336c}
+.pt.ear .lb{font-size:13px;font-weight:700}
+#map.merOn .pt.main .lb{display:none}
+#map.merOn .pt.main.on .lb{display:inline}
+.pt.on .d{fill:var(--jade)!important}
+.lead{stroke:light-dark(#c9a99a,#7a6152);stroke-width:1.3;fill:none}
+.pt.dim .lead{opacity:.3}
+.legend{font-size:13px;font-weight:700}
+.jump{cursor:pointer}
+.jump rect{fill:var(--bg);stroke:var(--jade);stroke-width:2}
+.jump text{fill:var(--jade);font-size:17px;font-weight:800}
+</style>
+<main class="band" style="padding-top:8px"><div class="wrap main">
+<section class="mapcard" aria-label="몸 그림">
+  <div class="seg" id="views" role="group" aria-label="보기 선택">
+    <button data-v="hmap">손 증상 지도</button><button data-v="ear">귀</button><button data-v="front">앞면</button><button data-v="back">뒷면</button><button data-v="face">얼굴</button><button data-v="hback">손등</button><button data-v="hpalm">손바닥</button>
+  </div>
+  <button id="merBtn" class="mer-t" aria-pressed="false" hidden>방광경 경락선 보기</button>
+  <p id="viewNote"></p>
+  <svg id="map" viewBox="0 0 400 830" role="img" aria-label="혈자리가 표시된 몸 그림">
+    <defs>
+      <linearGradient id="skinG" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="560"><stop offset="0" stop-color="#ffe0cb"/><stop offset="1" stop-color="#f6b892"/></linearGradient><linearGradient id="skinB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="830"><stop offset="0" stop-color="#ffe0cb"/><stop offset="1" stop-color="#f6b892"/></linearGradient><linearGradient id="skinE" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="710"><stop offset="0" stop-color="#ffe0cb"/><stop offset="1" stop-color="#f6b892"/></linearGradient>
+      <g id="bodyS">
+        <ellipse cx="160" cy="72" rx="6" ry="12"/><ellipse cx="240" cy="72" rx="6" ry="12"/>
+        <ellipse cx="200" cy="68" rx="40" ry="50"/>
+        <rect x="184" y="108" width="32" height="46"/>
+        <path d="M140 150 Q200 140 260 150 L292 168 Q300 200 290 240 L280 330 Q290 380 282 412 L118 412 Q110 380 120 330 L110 240 Q100 200 108 168 Z"/>
+        <path d="M108 168 Q96 240 84 320 L70 452 L92 454 L106 322 Q120 250 132 196 Z"/>
+        <path d="M292 168 Q304 240 316 320 L330 452 L308 454 L294 322 Q280 250 268 196 Z"/>
+        <ellipse cx="80" cy="486" rx="15" ry="34"/><ellipse cx="320" cy="486" rx="15" ry="34"/>
+        <path d="M120 404 L198 410 L190 500 L188 590 L180 680 L178 764 L152 764 L148 680 L140 590 L128 500 Z"/>
+        <path d="M280 404 L202 410 L210 500 L212 590 L220 680 L222 764 L248 764 L252 680 L260 590 L272 500 Z"/>
+      </g>
+      <g id="handS">
+        <path d="M146 420 Q140 500 138 560 L286 560 Q284 500 280 420 Z"/>
+        <path d="M114 256 Q112 238 130 238 L282 238 Q298 238 297 258 Q301 330 292 392 Q288 428 262 434 L154 434 Q124 430 116 392 Q110 330 114 256 Z"/>
+        <path d="M116 270 L119 114 Q119 96 137 96 Q155 96 155 114 L158 270 Z"/><path d="M162 266 L165 87 Q165 68 184 68 Q203 68 203 87 L206 266 Z"/><path d="M210 266 L213 104 Q213 86 231 86 Q249 86 249 104 L252 266 Z"/><path d="M256 270 L259 143 Q259 128 274 128 Q289 128 289 143 L292 270 Z"/>
+        <path d="M56 366 L59 242 Q59 222 79 222 Q99 222 99 242 L102 366 Z" transform="rotate(-35 79 292)"/>
+        <ellipse cx="130" cy="362" rx="31" ry="54"/>
+      </g>
+    </defs>
+
+    <g id="gBody">
+      <use href="#bodyS" fill="var(--skin2)" stroke="var(--skin2)" stroke-width="6" stroke-linejoin="round"/>
+      <use href="#bodyS" fill="url(#skinB)"/>
+      <g id="gFront" fill="none" stroke="var(--skin2)" stroke-linecap="round">
+        <g fill="var(--skin)" stroke="var(--skin2)" stroke-width="5"><ellipse cx="166" cy="782" rx="20" ry="14"/><ellipse cx="234" cy="782" rx="20" ry="14"/></g>
+        <g fill="var(--skin)"><ellipse cx="166" cy="782" rx="20" ry="14"/><ellipse cx="234" cy="782" rx="20" ry="14"/></g>
+        <g stroke="var(--hair)" stroke-width="4"><path d="M174 54 q10 -5 20 0"/><path d="M206 54 q10 -5 20 0"/></g>
+        <g fill="var(--hair)" stroke="none"><circle cx="184" cy="66" r="3.5"/><circle cx="216" cy="66" r="3.5"/><path d="M164 48 Q170 16 200 16 Q232 16 236 48 Q222 30 200 30 Q178 30 164 48 Z"/></g>
+        <path d="M188 96 q12 6 24 0" stroke-width="3"/>
+        <g stroke-width="2" opacity=".6"><path d="M200 160 v40"/><path d="M160 210 q40 18 80 0"/><circle cx="200" cy="320" r="4"/><path d="M150 404 q50 30 100 0"/><circle cx="164" cy="584" r="13"/><circle cx="236" cy="584" r="13"/><path d="M166 610 L162 750" opacity=".5"/><path d="M234 610 L238 750" opacity=".5"/></g>
+      </g>
+      <g id="gBack" fill="none" stroke="var(--skin2)" stroke-linecap="round">
+        <g fill="#f7ddd0" stroke="var(--skin2)" stroke-width="3"><ellipse cx="166" cy="790" rx="17" ry="27"/><ellipse cx="234" cy="790" rx="17" ry="27"/></g>
+        <path d="M160 70 Q160 18 200 18 Q240 18 240 70 Q240 104 222 112 L178 112 Q160 104 160 70 Z" fill="var(--hair)" stroke="none"/>
+        <g stroke-width="2" opacity=".55"><path d="M200 140 V400" stroke-dasharray="3 7"/><path d="M150 190 q20 30 22 70"/><path d="M250 190 q-20 30 -22 70"/><path d="M200 360 V412"/><path d="M130 410 q34 16 66 4"/><path d="M270 410 q-34 16 -66 4"/><path d="M146 590 h36"/><path d="M218 590 h36"/><path d="M152 620 q12 30 12 60"/><path d="M248 620 q-12 30 -12 60"/></g>
+      </g>
+      <g id="gMer" fill="none" stroke="#1a8fa0" stroke-width="2" stroke-dasharray="4 5" opacity=".9">
+        <path d="M190 30 L188 90 L191 120 L184 160 L184 300 L184 372 L178 383 L178 414"/><path d="M210 30 L212 90 L209 120 L216 160 L216 300 L216 372 L222 383 L222 414"/>
+        <path d="M168 172 L168 330 M168 392 L168 414"/><path d="M232 172 L232 330 M232 392 L232 414"/>
+        <path d="M160 432 L160 492 L150 590 L164 616 L164 668 L156 690 L154 730 L152 760 L158 774"/><path d="M240 432 L240 492 L250 590 L236 616 L236 668 L244 690 L246 730 L248 760 L242 774"/>
+        <g stroke-dasharray="none" stroke="var(--skin2)" stroke-width="3" fill="var(--skin)"><path d="M282 800 C276 780 282 752 296 744 L308 744 C314 760 332 770 360 772 C382 774 394 782 394 792 C394 802 382 806 360 806 L292 806 C286 806 284 804 282 800 Z"/><circle cx="301" cy="754" r="6"/></g>
+        <text x="338" y="734" text-anchor="middle" stroke="none" fill="var(--mut)" class="legend">바깥쪽 발</text>
+      </g>
+      <g class="jump" data-to="face" id="jFace"><rect x="14" y="16" width="128" height="34" rx="17"/><text x="78" y="39" text-anchor="middle">얼굴 확대 ›</text></g>
+      <g class="jump" data-to="hand" id="jHand"><rect x="14" y="58" width="128" height="34" rx="17"/><text x="78" y="81" text-anchor="middle">손 확대 ›</text></g>
+    </g>
+
+    <g id="gFace">
+      <ellipse cx="72" cy="232" rx="18" ry="36" fill="var(--skin)" stroke="var(--skin2)" stroke-width="3"/>
+      <ellipse cx="328" cy="232" rx="18" ry="36" fill="var(--skin)" stroke="var(--skin2)" stroke-width="3"/>
+      <rect x="160" y="370" width="80" height="70" fill="var(--skin)"/>
+      <ellipse cx="200" cy="230" rx="128" ry="165" fill="url(#skinE)" stroke="var(--skin2)" stroke-width="3"/>
+      <path d="M74 200 Q80 58 200 54 Q320 58 326 200 Q300 112 200 110 Q100 112 74 200 Z" fill="var(--hair)"/>
+      <g stroke="var(--hair)" stroke-width="7" fill="none" stroke-linecap="round"><path d="M120 170 Q146 156 172 164"/><path d="M228 164 Q254 156 280 170"/></g>
+      <g><ellipse cx="150" cy="198" rx="19" ry="9" fill="#fff" stroke="var(--skin2)" stroke-width="2"/><ellipse cx="250" cy="198" rx="19" ry="9" fill="#fff" stroke="var(--skin2)" stroke-width="2"/><circle cx="150" cy="198" r="6" fill="var(--hair)"/><circle cx="250" cy="198" r="6" fill="var(--hair)"/></g>
+      <g fill="none" stroke="var(--skin2)" stroke-width="3" stroke-linecap="round"><path d="M196 196 L186 248 Q200 262 214 248 L204 196"/><path d="M186 248 q-6 4 -2 10"/><path d="M214 248 q6 4 2 10"/><path d="M190 266 q-24 18 -26 42" opacity=".5"/><path d="M210 266 q24 18 26 42" opacity=".5"/><path d="M194 262 v22 M206 262 v22" opacity=".4"/><path d="M172 302 Q200 318 228 302" stroke="#b5584a" stroke-width="4"/></g>
+    </g>
+
+    <g id="gEar">
+      <path d="M120 135 C155 55 300 28 388 92 C442 140 432 268 408 360 C390 440 352 492 332 545 C310 625 270 700 190 705 C110 708 30 680 18 610 C10 565 22 545 40 532 C14 515 6 470 24 445 C40 420 52 400 46 360 C42 300 70 220 120 135 Z" fill="url(#skinE)" stroke="var(--skin2)" stroke-width="4"/>
+      <path d="M130 150 C165 80 300 60 375 110 C415 150 410 270 388 355 C370 430 340 480 320 530" fill="none" stroke="var(--skin2)" stroke-width="3" opacity=".7"/>
+      <path d="M110 250 C150 235 230 240 270 265 C300 290 300 330 285 360 C300 400 290 450 255 475 C220 500 160 500 130 475 C100 450 95 400 105 360 C92 320 95 270 110 250 Z" fill="#e7ab87"/>
+      <path d="M300 482 C345 430 362 360 336 290 C320 250 300 215 270 170 C250 130 232 105 215 88" fill="none" stroke="#f8d7bd" stroke-width="24" stroke-linecap="round" opacity=".8"/>
+      <path d="M318 262 C260 240 190 236 125 256" fill="none" stroke="#f8d7bd" stroke-width="16" stroke-linecap="round" opacity=".8"/>
+      <path d="M62 350 C120 352 180 360 236 380" fill="none" stroke="#f8d7bd" stroke-width="13" stroke-linecap="round" opacity=".85"/>
+      <ellipse cx="88" cy="440" rx="14" ry="22" fill="#b9785a" opacity=".7"/>
+      <path d="M120 520 C140 498 175 494 196 512" fill="none" stroke="var(--skin2)" stroke-width="3" opacity=".6"/>
+      <path d="M24 450 C44 470 44 505 34 530" fill="none" stroke="var(--skin2)" stroke-width="3" opacity=".6"/>
+      <g class="legend"><circle cx="300" cy="620" r="7" fill="#d6336c"/><text x="312" y="625" fill="var(--ink)">귀 안쪽 면</text><circle cx="300" cy="646" r="7" fill="#1aa6b7"/><text x="312" y="651" fill="var(--ink)">귀 바깥쪽 면</text></g>
+    </g>
+
+    <g id="gHand">
+      <g id="handG">
+        <use href="#handS" fill="var(--skin2)" stroke="var(--skin2)" stroke-width="6" stroke-linejoin="round"/>
+        <use href="#handS" fill="url(#skinG)"/>
+        <g fill="#fff" opacity=".35"><ellipse cx="137" cy="112" rx="8" ry="11"/><ellipse cx="184" cy="84" rx="8" ry="12"/><ellipse cx="231" cy="102" rx="8" ry="11"/><ellipse cx="274" cy="142" rx="6" ry="9"/><ellipse cx="200" cy="300" rx="46" ry="30" opacity=".5"/></g>
+        <g id="hBackD" fill="none" stroke="var(--skin2)" stroke-linecap="round">
+          <g fill="#f7ddd0" stroke-width="2"><rect x="126" y="104" width="22" height="26" rx="9"/><rect x="173" y="76" width="22" height="28" rx="9"/><rect x="220" y="94" width="22" height="26" rx="9"/><rect x="264" y="136" width="20" height="22" rx="8"/><rect x="67" y="230" width="24" height="28" rx="10" transform="rotate(-35 79 292)"/></g>
+          <g stroke-width="2" opacity=".7"><path d="M126 252 q11 -8 22 0"/><path d="M173 246 q11 -8 22 0"/><path d="M220 252 q11 -8 22 0"/><path d="M264 262 q10 -7 20 0"/></g>
+          <g stroke-width="1.6" opacity=".35"><path d="M137 262 L163 404"/><path d="M184 258 L195 404"/><path d="M231 262 L226 404"/><path d="M274 270 L256 404"/></g>
+        </g>
+        <g id="hPalmD" fill="none" stroke="var(--skin2)" stroke-linecap="round">
+          <g stroke-width="2.4" opacity=".7"><path d="M292 296 Q240 306 178 288"/><path d="M118 304 Q175 322 262 332"/><path d="M142 262 Q118 332 152 414"/></g>
+          <g stroke-width="2" opacity=".6"><path d="M142 436 Q211 446 280 436"/><path d="M144 450 Q211 458 278 450"/></g>
+          <g stroke-width="2" opacity=".55"><path d="M125 204 q12 5 24 0"/><path d="M125 160 q12 4 24 0"/><path d="M171 194 q13 5 26 0"/><path d="M171 140 q13 4 26 0"/><path d="M219 200 q12 5 24 0"/><path d="M219 154 q12 4 24 0"/><path d="M263 226 q11 4 22 0"/><path d="M263 190 q11 4 22 0"/></g>
+        </g>
+      </g>
+    </g>
+    <g id="pts"></g>
+  </svg>
+</section>
+
+<style>
+.detail{display:flex;flex-direction:column;gap:14px}
+.illu{background:light-dark(#e9f8f4,#1f3330);border-radius:28px;padding:10px 14px 12px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+#face{width:min(100%,290px);height:auto}
+.cap{font-size:14px;color:var(--jade);font-weight:700;text-align:center;min-height:1.6em}
+#face .o{opacity:0;transition:opacity .6s}
+.name{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.name h2{font-size:30px;margin:0;line-height:1.1}
+.name span{color:var(--mut);font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.tags b{font-size:13px;font-weight:700;background:var(--jadebg);color:var(--jade);border-radius:12px;padding:3px 10px}
+.tags b.pg{background:var(--warnbg);color:var(--warn)}
+dl{margin:0;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 14px}
+dt{font-weight:800;font-size:14px;color:var(--mut);padding-top:2px}
+dd{margin:0}
+#pEv{font-size:14px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px}
+.nav{display:flex;gap:8px}
+.nav button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+</style>
+<section class="detail" aria-live="polite">
+  <div class="illu">
+    <svg id="face" viewBox="0 0 260 210" aria-hidden="true">
+      <path d="M40 210 Q50 168 100 160 L160 160 Q210 168 220 210 Z" fill="var(--jade)" opacity=".85"/>
+      <rect x="110" y="140" width="40" height="30" rx="8" fill="var(--skin)"/>
+      <g class="o" id="o_neck"><path d="M108 146 l8 6 -8 6 8 6 M152 146 l-8 6 8 6 -8 6" stroke="#d8432a" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      <g class="o" id="o_throat"><circle cx="130" cy="156" r="10" fill="#d8432a" opacity=".55"/></g>
+      <g class="o" id="o_knot"><path d="M106 192 l8 -8 8 8 8 -8 8 8 8 -8 8 8" stroke="#ffb3a3" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <circle cx="130" cy="92" r="60" fill="var(--skin)" stroke="var(--skin2)" stroke-width="3"/>
+      <path d="M72 80 Q80 30 130 30 Q182 30 188 80 Q170 52 130 54 Q92 52 72 80 Z" fill="var(--hair)"/>
+      <circle cx="96" cy="112" r="9" fill="#f29a8a" opacity=".55"/><circle cx="164" cy="112" r="9" fill="#f29a8a" opacity=".55"/>
+      <g class="o" id="o_nose"><circle cx="130" cy="108" r="7" fill="#e0574a"/><path d="M138 112 q3 6 0 9 q-3 -3 0 -9z" fill="#7ab8e8"/></g>
+      <g class="o" id="e_open" fill="#2b1d17"><circle cx="108" cy="94" r="6.5"/><circle cx="152" cy="94" r="6.5"/><circle cx="110" cy="92" r="2" fill="#fff"/><circle cx="154" cy="92" r="2" fill="#fff"/></g>
+      <g class="o" id="e_drowsy" stroke="#2b1d17" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M99 96 h18"/><path d="M143 96 h18"/><path d="M99 90 q9 -4 18 0" stroke-width="2" opacity=".5"/><path d="M143 90 q9 -4 18 0" stroke-width="2" opacity=".5"/></g>
+      <g class="o" id="e_squint" stroke="#2b1d17" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M100 90 l14 5 -14 5"/><path d="M160 90 l-14 5 14 5"/></g>
+      <g class="o" id="e_calm" stroke="#2b1d17" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M99 94 q9 7 18 0"/><path d="M143 94 q9 7 18 0"/></g>
+      <g class="o" id="e_wide" fill="#2b1d17"><circle cx="108" cy="94" r="8" fill="#fff" stroke="#2b1d17" stroke-width="2.5"/><circle cx="152" cy="94" r="8" fill="#fff" stroke="#2b1d17" stroke-width="2.5"/><circle cx="108" cy="94" r="3.5"/><circle cx="152" cy="94" r="3.5"/></g>
+      <g class="o" id="m_smile"><path d="M114 122 q16 14 32 0" stroke="#2b1d17" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+      <g class="o" id="m_flat"><path d="M117 126 h26" stroke="#2b1d17" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+      <g class="o" id="m_wavy"><path d="M114 126 q5 -6 10 0 t10 0 t10 0" stroke="#2b1d17" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+      <g class="o" id="m_yawn"><ellipse cx="130" cy="126" rx="8" ry="10" fill="#7a3a2e"/></g>
+      <g class="o" id="o_zzz" fill="var(--mut)" font-family="Gothic A1,sans-serif" font-weight="800"><text x="186" y="52" font-size="26">Z</text><text x="210" y="32" font-size="19">z</text><text x="226" y="18" font-size="14">z</text></g>
+      <g class="o" id="o_spark" fill="#f2b42b"><path d="M48 54 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M206 50 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/><path d="M214 128 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M38 126 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/></g>
+      <g class="o" id="o_bolt"><path d="M168 22 l-16 30 h14 l-12 28 30 -38 h-15 l13 -20z" fill="#f2b42b" stroke="#b67b00" stroke-width="1.5"/></g>
+      <g class="o" id="o_swirl" stroke="#5aa84a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M96 112 m-8 0 a8 8 0 1 0 8 -8 a5 5 0 1 0 5 5"/><path d="M164 112 m-8 0 a8 8 0 1 0 8 -8 a5 5 0 1 0 5 5"/></g>
+      <g class="o" id="o_tense" stroke="#d8432a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M56 70 l-14 -6"/><path d="M52 92 l-16 0"/><path d="M204 70 l14 -6"/><path d="M208 92 l16 0"/></g>
+      <g class="o" id="o_calm" stroke="var(--jade)" stroke-width="3" fill="none" stroke-linecap="round"><path d="M40 70 q8 -6 16 0 t16 0"/><path d="M188 70 q8 -6 16 0 t16 0"/><path d="M196 40 a14 14 0 1 0 14 18 a10 10 0 1 1 -14 -18z" fill="#f2d16b" stroke="none"/></g>
+      <g class="o" id="o_check"><circle cx="210" cy="150" r="18" fill="var(--jade)"/><path d="M201 150 l6 7 12 -14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg>
+    <div class="cap" id="cap"></div>
+  </div>
+  <div>
+    <div class="name"><h2 id="pName"></h2><span id="pSub"></span></div>
+    <div class="tags" id="pTags"></div>
+  </div>
+  <dl>
+    <dt>위치</dt><dd id="pLoc"></dd>
+    <dt>찾는 법</dt><dd id="pFind"></dd>
+    <dt>전통 용도</dt><dd id="pUse"></dd>
+    <dt>연구 근거</dt><dd id="pEv"></dd>
+  </dl>
+  <div class="warn" id="pWarn"></div>
+  <div class="nav"><button id="prev">← 이전 혈자리</button><button id="next">다음 혈자리 →</button></div>
+</section>
+</div></main>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s;padding:0;margin:0}
+@media(max-width:820px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.how{grid-template-columns:minmax(0,1fr)}}
+.how li{list-style:none;background:var(--card);border-radius:16px;padding:14px 16px;counter-increment:s}
+.how li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--jade);color:#fff;font-weight:800;margin-bottom:6px}
+.how b{display:block}
+.how span{font-size:14px;color:var(--mut)}
+.cun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 0}
+@media(max-width:560px){.cun{grid-template-columns:minmax(0,1fr)}}
+.cun div{border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+.cun b{font-size:20px;color:var(--jade);display:block}
+.cun span{font-size:14px;color:var(--mut)}
+.notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px}
+@media(max-width:820px){.notes{grid-template-columns:minmax(0,1fr)}}
+.notes ul{margin:0;padding-left:1.2em}
+.notes li{margin-bottom:6px}
+.notes a{color:var(--jade)}
+footer{border-top:1px solid var(--line)}
+</style>
+<footer class="band"><div class="wrap">
+  <h2>공통으로 누르는 법</h2>
+  <ol class="how">
+    <li><b>자리 찾기</b><span>그림 위치 근처를 엄지로 더듬어 살짝 뻐근하거나 오목한 곳을 찾아요.</span></li>
+    <li><b>천천히 누르기</b><span>엄지나 손가락 끝으로 아프지 않을 만큼, 뻐근할 정도로 지그시 눌러요.</span></li>
+    <li><b>작은 원 그리기</b><span>누른 채로 작은 원을 그리며 1~2분 정도 풀어 줘요. 숨은 천천히.</span></li>
+    <li><b>좌우 번갈아</b><span>양쪽에 있는 혈자리는 반대쪽도 눌러요. 아프면 바로 멈춰요.</span></li>
+  </ol>
+  <h2 style="margin-top:28px">'촌'으로 거리 재기</h2>
+  <p style="margin:0;color:var(--mut)">혈자리 위치는 '촌(寸)'이라는 자기 손가락 너비로 재요. 키가 달라도 자기 손으로 재면 비율이 맞아요.</p>
+  <div class="cun"><div><b>1촌</b><span>엄지손가락 너비</span></div><div><b>1.5촌</b><span>검지·중지 두 손가락 너비</span></div><div><b>3촌</b><span>검지부터 새끼손가락까지 네 손가락 너비</span></div></div>
+  <div class="notes">
+    <div>
+      <h2>꼭 알아 두기</h2>
+      <ul>
+        <li>여기 적힌 용도는 한의학에서 전해 오는 쓰임새예요. 연구가 있는 혈자리도 대부분 침(바늘)이나 전기 자극 연구이고, 손으로 누르는 지압 자체의 근거는 더 약해요.</li>
+        <li>지압은 진료나 약을 대신하지 않아요. 증상이 심하거나 오래가면 병원·한의원 진료를 받으세요.</li>
+        <li>임신 중이라면 '임신 중 주의' 버튼으로 표시되는 자리는 누르지 말고, 다른 자리도 전문가와 상의하세요.</li>
+        <li>배는 식사 직후에 누르지 말고, 목·얼굴은 약하게 눌러요. 눈알은 절대 누르지 않아요.</li>
+        <li>갑작스럽고 심한 두통, 가슴 통증, 의식 저하는 응급 상황이에요. 지압보다 119가 먼저예요.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>참고한 자료</h2>
+      <ul>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2862941">WHO 표준 경혈 위치(2008) 소개</a></li>
+        <li><a href="https://trialsjournal.biomedcentral.com/articles/10.1186/1745-6215-12-173/tables/1">백회·합곡 표준 위치 표기</a></li>
+        <li><a href="https://bravo.etoday.co.kr/view/atc_view/14834">자생한방병원 — 급체엔 합곡, 갑작스러운 허리 통증엔 후계</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7243644">기능성 소화불량 침·전기침 체계적 고찰(2020)</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10411531">대장암 수술 후 장 기능 회복 침 메타분석 — 족삼리·내관·합곡 등</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4909358">족삼리 혈위 주사와 수술 후 장폐색 메타분석</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3600281">삼음교 침·지압과 생리통 메타분석(2013)</a></li>
+        <li><a href="https://evidence.unboundmedicine.com/evidence/view/EBMG/454901/0/">내관 지압과 입덧 — 코크란 리뷰 요약</a></li>
+        <li><a href="https://koreascience.kr/article/JAKO200824766014493.pub?lang=en">임신 금침혈 합곡·삼음교 고찰(대한침구의학회지, 2008)</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6918516">임신 중 금기 혈자리 사용 RCT 고찰(2019)</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10613998/">귀 지압과 변비 메타분석(2023) — 근거 질 낮음~매우 낮음</a></li>
+        <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7244956/">귀 침과 불면 — 체계적 고찰 종합(2020)</a></li>
+        <li><a href="https://pubmed.ncbi.nlm.nih.gov/26587391/">반사 요법 개념과 근거 고찰(2015)</a></li>
+        <li>손 증상 지도·귀 지도·방광경 위치: 사용자가 보내 준 인포그래픽(@blaque_pine), 귀 지도(동인경락연구회), 방광경 경락도를 참고해 새로 그림</li>
+        <li><a href="https://kormedi.com/1200297/">춘곤증 지압 — 풍지·태양·대추·견정·격수</a></li>
+        <li><a href="https://www.psychologytoday.com/us/articles/200512/wide-awake-acupressure">각성 지압 소규모 연구(대학생 39명) 소개</a></li>
+      </ul>
+    </div>
+  </div>
+</div></footer>
+
+<script>
+{
+const PUR=[
+ {k:'all',n:'전체'},
+ {k:'wake',n:'잠 깨기',b:['e_drowsy','m_yawn','o_zzz'],a:['e_open','m_smile','o_spark'],c:['졸리고 멍한 상태','정신이 드는 느낌']},
+ {k:'digest',n:'소화·체함',b:['e_squint','m_wavy','o_knot'],a:['e_open','m_smile','o_check'],c:['속이 얹히고 더부룩함','속이 풀리는 느낌']},
+ {k:'constip',n:'변비',b:['e_squint','m_flat','o_knot'],a:['e_open','m_smile','o_check'],c:['배가 묵직하고 답답함','배가 편해지는 느낌']},
+ {k:'nausea',n:'메스꺼움·멀미',b:['e_squint','m_wavy','o_swirl'],a:['e_open','m_smile','o_check'],c:['속이 울렁울렁','속이 가라앉는 느낌']},
+ {k:'head',n:'두통·눈 피로',b:['e_squint','m_flat','o_bolt'],a:['e_open','m_smile','o_check'],c:['머리가 지끈지끈','한결 가벼운 느낌']},
+ {k:'calm',n:'긴장·잠들기',b:['e_wide','m_flat','o_tense'],a:['e_calm','m_smile','o_calm'],c:['긴장되고 잠이 안 옴','마음이 차분해지는 느낌']},
+ {k:'neck',n:'목·어깨',b:['e_squint','m_flat','o_neck'],a:['e_open','m_smile','o_check'],c:['목과 어깨가 뻣뻣함','뭉친 곳이 풀리는 느낌']},
+ {k:'back',n:'허리·엉덩이',b:['e_squint','m_flat','o_bolt'],a:['e_open','m_smile','o_check'],c:['허리가 뻐근하고 아픔','움직이기 편한 느낌']},
+ {k:'period',n:'생리통',b:['e_squint','m_flat','o_knot'],a:['e_calm','m_smile','o_check'],c:['아랫배가 쥐어짜듯 아픔','통증이 누그러지는 느낌']},
+ {k:'leg',n:'다리 쥐·붓기',b:['e_squint','m_flat','o_bolt'],a:['e_open','m_smile','o_check'],c:['종아리가 당기고 부음','다리가 가벼운 느낌']},
+ {k:'nose',n:'코막힘·목 아픔',b:['e_squint','m_flat','o_nose','o_throat'],a:['e_open','m_smile','o_check'],c:['코가 막히고 목이 칼칼함','숨쉬기 편한 느낌']},
+ {k:'preg',n:'임신 중 주의',pg:1}
+];
+const VIEWS={
+ hmap:{vb:'-70 60 620 450',fs:15,note:'오른손 손바닥 · 민간 손 반사 지도(수지 반사구). 보내 주신 인포그래픽의 위치를 옮겨 그렸어요.'},
+ ear:{vb:'0 40 440 680',fs:13,note:'오른쪽 귀 · 귀 반사 지도(이침). 보내 주신 귀 지도의 위치를 옮겨 그렸어요.'},
+ front:{vb:'0 0 400 830',fs:20,note:'몸 앞면 · 그림의 왼쪽이 몸의 오른쪽. 양쪽에 있는 혈은 한쪽에만 이름을 달았어요.'},
+ back:{vb:'0 0 400 830',fs:20,note:'몸 뒷면 · 발은 발바닥이 보이게 그렸어요.'},
+ face:{vb:'0 0 400 440',fs:17,note:'얼굴 정면 · 눈은 누르지 않아요.'},
+ hback:{vb:'0 0 400 540',fs:15,note:'오른손 손등 · 엄지가 왼쪽'},
+ hpalm:{vb:'0 0 400 540',fs:15,note:'오른손 손바닥 · 엄지가 오른쪽'}
+};
+const PREG='임신 중에는 누르지 않는 것이 전통적인 주의사항이에요(임신 금혈). 실제로 해를 끼친다는 객관적 근거는 없다는 리뷰도 있지만, 임신 37주 전에 써도 된다고 권할 근거 역시 부족해요.';
+const P=[
+/* face */
+ {id:'GV20',v:'face',x:200,y:62,lx:14,la:'start',n:'백회',h:'百會',p:['head','wake'],
+  loc:'머리 꼭대기 정중선. 앞머리 경계에서 뒤로 5촌.',find:'양쪽 귀 끝을 머리 위로 이은 선과 코에서 올라오는 정중선이 만나는 곳의 살짝 오목한 자리예요.',
+  use:'두통, 머리가 무겁고 멍할 때, 정신을 맑게 할 때.',ev:'전통 용도 중심.',warn:'머리를 다친 직후나 두피에 상처가 있으면 피하세요.'},
+ {id:'EX-HN3',v:'face',x:200,y:168,ly:-16,la:'middle',n:'인당',h:'印堂',p:['head','calm'],
+  loc:'두 눈썹 안쪽 끝 사이 한가운데.',find:'미간 한가운데를 검지나 중지로 가볍게 눌러요.',
+  use:'이마 쪽 두통, 긴장, 잠들기 어려울 때.',ev:'전통 용도 중심.',warn:'얼굴은 약하게 눌러요.'},
+ {id:'BL2',v:'face',multi:[[174,162],[226,162]],x:174,y:162,lx:-12,ly:-8,la:'end',n:'찬죽',h:'攢竹',p:['head'],
+  loc:'눈썹 안쪽 끝의 오목한 곳.',find:'눈썹 머리를 엄지로 쓸어 올리면 뼈에 작은 홈이 만져져요.',
+  use:'눈 피로, 눈 주위 두통.',ev:'전통 용도 중심.',warn:'눈알을 누르지 않도록 뼈 위만 눌러요.'},
+ {id:'EX-HN5',v:'face',multi:[[98,190],[302,190]],x:98,y:190,lx:0,ly:-16,la:'middle',n:'태양',h:'太陽',p:['head','wake'],
+  loc:'관자놀이. 눈썹 꼬리와 눈꼬리 사이에서 뒤로 1촌쯤 오목한 곳.',find:'이를 꽉 물 때 움직이는 근육 바로 앞쪽 오목한 데를 양손 중지로 눌러요.',
+  use:'옆머리 두통, 눈 피로, 졸음.',ev:'전통 용도 중심.',warn:'세게 문지르지 말고 지그시 눌러요.'},
+ {id:'LI20',v:'face',multi:[[178,248],[222,248]],x:178,y:248,lx:-12,la:'end',n:'영향',h:'迎香',p:['nose'],
+  loc:'콧방울 바깥 가장자리 옆, 팔자 주름 안.',find:'콧방울 옆에 검지를 대고 위아래로 살살 문지르면 오목한 곳이 있어요.',
+  use:'코막힘, 콧물, 냄새를 잘 못 맡을 때.',ev:'전통 용도 중심.',warn:'코피가 나거나 피부가 헐었으면 피하세요.'},
+ {id:'GV26',v:'face',x:200,y:274,lx:14,la:'start',n:'수구(인중)',h:'水溝',p:['wake'],
+  loc:'코 밑 인중 고랑의 위쪽 1/3 지점.',find:'코끝 아래 고랑에서 입술보다 코에 가까운 쪽을 손톱으로 눌러요.',
+  use:'정신이 아찔하거나 실신했을 때 깨우는 응급 자리로 전해져요.',ev:'전통 용도 중심.',warn:'의식이 없는 사람에게는 지압보다 119 신고와 응급처치가 먼저예요.'},
+/* front body */
+ {id:'CV17',v:'front',x:200,y:214,lx:14,la:'start',n:'전중',h:'膻中',p:['calm'],
+  loc:'가슴 정중선, 넷째 갈비 사이 높이. 남성은 두 젖꼭지 사이 한가운데.',find:'가슴뼈 위를 손가락으로 훑으면 누를 때 유난히 뻐근한 곳이 있어요.',
+  use:'가슴이 답답하고 숨이 막히는 느낌, 긴장·불안.',ev:'전통 용도 중심.',warn:'가슴 통증이 갑자기 생기면 지압하지 말고 바로 병원으로 가세요.'},
+ {id:'CV12',v:'front',x:200,y:272,lx:14,la:'start',n:'중완',h:'中脘',p:['digest','nausea'],
+  loc:'배꼽 위 4촌. 배꼽과 명치 끝을 이은 선의 가운데.',find:'배꼽과 명치 사이 한가운데를 세 손가락으로 가볍게 눌러요.',
+  use:'소화불량, 더부룩함, 체함, 위가 아플 때.',ev:'기능성 소화불량 침 연구에서 자주 쓰인 자리예요(동물·소규모 연구 중심). 손으로 누르는 근거는 부족해요.',warn:'식사 직후에는 피하고, 배는 세게 누르지 않아요.'},
+ {id:'ST25',v:'front',multi:[[176,320],[224,320]],x:176,y:320,lx:-12,la:'end',n:'천추',h:'天樞',p:['constip','digest'],
+  loc:'배꼽 양옆 2촌.',find:'배꼽 옆으로 손가락 세 개 너비만큼 간 곳을 양손 손끝으로 눌러요.',
+  use:'변비, 설사, 배에 가스가 차고 더부룩할 때.',ev:'전통 용도 중심. 수술 후 장 기능 회복 침 연구에서도 쓰인 자리예요.',warn:'배를 세게 누르지 말고, 식사 직후는 피하세요.'},
+ {id:'CV6',v:'front',x:200,y:340,lx:14,la:'start',n:'기해',h:'氣海',p:['constip','period'],
+  loc:'배꼽 아래 1.5촌.',find:'배꼽 아래로 손가락 두 개 너비만큼 내려간 곳이에요.',
+  use:'아랫배가 차고 처질 때, 피로, 아랫배 통증.',ev:'전통 용도 중심.',warn:'배는 약하게, 임신 중에는 배를 누르지 마세요.'},
+ {id:'CV4',v:'front',x:200,y:362,lx:14,la:'start',n:'관원',h:'關元',p:['period'],preg:1,
+  loc:'배꼽 아래 3촌.',find:'배꼽 아래로 네 손가락 너비만큼 내려간 곳이에요.',
+  use:'생리통, 아랫배가 찰 때, 소변이 잦을 때.',ev:'전통 용도 중심.',warn:'배는 약하게 눌러요. '+PREG},
+ {id:'LI11',v:'front',multi:[[86,318],[314,318]],x:86,y:318,lx:-12,la:'end',n:'곡지',h:'曲池',p:['digest'],
+  loc:'팔꿈치 바깥쪽. 팔꿈치를 굽혔을 때 생기는 주름 바깥 끝과 바깥쪽 뼈 사이의 가운데.',find:'팔꿈치를 직각으로 굽히면 주름 끝에 움푹 들어간 곳이 생겨요.',
+  use:'열이 날 때, 피부 가려움, 장 운동을 도와 소화를 돕는 자리로도 소개돼요.',ev:'전통 용도 중심.',warn:'팔꿈치를 다쳤으면 피하세요.'},
+ {id:'SP10',v:'front',multi:[[184,545],[216,545]],x:184,y:545,ly:-16,la:'middle',n:'혈해',h:'血海',p:['period'],
+  loc:'허벅지 안쪽, 무릎뼈 안쪽 위 끝에서 위로 2촌, 근육이 볼록한 곳.',find:'무릎을 펴고 반대쪽 손바닥으로 무릎뼈를 감싸면 엄지 끝이 닿는 곳이에요.',
+  use:'생리 불순, 생리통, 피부 가려움.',ev:'전통 용도 중심.',warn:'정맥류가 있으면 세게 누르지 마세요.'},
+ {id:'ST34',v:'front',multi:[[146,548],[254,548]],x:146,y:548,lx:-14,la:'end',n:'양구',h:'梁丘',p:['digest'],
+  loc:'허벅지 바깥 앞쪽, 무릎뼈 바깥 위 끝에서 위로 2촌.',find:'다리에 힘을 주면 무릎 위 바깥쪽에 생기는 오목한 곳이에요.',
+  use:'갑자기 위가 아플 때(급성 위통), 무릎 통증.',ev:'전통 용도 중심.',warn:'위 통증이 심하거나 계속되면 진료를 받으세요.'},
+ {id:'GB34',v:'front',multi:[[146,624],[254,624]],x:146,y:624,lx:-14,la:'end',n:'양릉천',h:'陽陵泉',p:['leg','neck'],
+  loc:'종아리 바깥 위쪽, 종아리뼈(비골) 머리 앞 아래의 오목한 곳.',find:'무릎 바깥 아래에 동그랗게 튀어나온 뼈를 찾고, 그 앞 아래 홈을 눌러요.',
+  use:'근육이 뭉치고 저릴 때, 옆구리 통증, 다리 쥐.',ev:'전통 용도 중심.',warn:'무릎 바깥쪽 신경이 지나가서 너무 세게 누르면 저릴 수 있어요.'},
+ {id:'SP9',v:'front',multi:[[186,624],[214,624]],x:186,y:624,ly:-16,la:'middle',n:'음릉천',h:'陰陵泉',p:['leg'],
+  loc:'정강이 안쪽 위, 정강이뼈 안쪽 끝이 꺾이는 곳 아래의 오목한 곳.',find:'정강이뼈 안쪽 모서리를 따라 무릎 쪽으로 밀어 올리면 손가락이 걸리는 곳이에요.',
+  use:'다리 붓기, 소변이 시원찮을 때, 무릎 통증.',ev:'전통 용도 중심.',warn:'붓기가 한쪽만 심하거나 갑자기 생기면 진료를 받으세요.'},
+ {id:'ST36',v:'front',multi:[[160,652],[240,652]],x:160,y:652,lx:-14,la:'end',n:'족삼리',h:'足三里',p:['digest','nausea','leg'],
+  loc:'무릎 바깥 아래 오목한 곳에서 아래로 3촌, 정강이뼈 앞 모서리에서 바깥으로 손가락 하나 너비.',find:'무릎뼈 바로 아래 바깥 홈에서 네 손가락 너비만큼 내려가, 정강이뼈 바깥으로 한 손가락 옮긴 곳이에요.',
+  use:'소화불량, 더부룩함, 메스꺼움, 다리 피로. 소화 혈자리로 가장 널리 쓰여요.',ev:'수술 후 장 기능 회복에 대한 침·혈위 주사 메타분석에서 효과가 보고됐어요. 다만 연구 간 차이가 크고, 손 지압만의 근거는 더 약해요.',warn:'정강이에 상처나 멍이 있으면 피하세요.'},
+ {id:'SP6',v:'front',multi:[[180,712],[220,712]],x:180,y:712,lx:-14,la:'end',n:'삼음교',h:'三陰交',p:['period','calm'],preg:1,
+  loc:'안쪽 복사뼈 끝에서 위로 3촌, 정강이뼈 안쪽 뒤 가장자리.',find:'안쪽 복사뼈 꼭대기에 새끼손가락을 대고 네 손가락을 위로 나란히 놓으면 검지가 닿는 곳, 뼈 바로 뒤예요.',
+  use:'생리통, 생리 불순, 잠들기 어려울 때.',ev:'생리통 지압 메타분석에서 통증 감소가 보고됐어요(침보다 지압 쪽 결과가 긍정적). 다만 포함된 연구들의 질이 낮은 편이에요.',warn:PREG},
+ {id:'LR3',v:'front',multi:[[178,780],[222,780]],x:178,y:780,ly:30,la:'middle',n:'태충',h:'太衝',p:['head','calm'],
+  loc:'발등, 엄지발가락과 둘째 발가락뼈가 만나는 곳 앞의 오목한 곳.',find:'엄지·둘째 발가락 사이에서 발목 쪽으로 손가락을 밀어 올리면 뼈에 걸려 멈추는 곳이에요.',
+  use:'스트레스, 화가 날 때, 두통, 눈 충혈.',ev:'전통 용도 중심.',warn:'발등 혈관이 지나가니 세게 비비지 마세요.'},
+/* back body */
+ {id:'GB20',v:'back',multi:[[182,114],[218,114]],x:218,y:114,lx:14,la:'start',n:'풍지',h:'風池',p:['head','wake','neck'],
+  loc:'뒤통수뼈 아래, 목 뒤 두 큰 근육(흉쇄유돌근과 승모근) 사이의 오목한 곳.',find:'양손으로 머리를 감싸고 엄지로 뒤통수 아래 머리카락 경계 바깥쪽 홈을 위로 밀어 올리듯 눌러요.',
+  use:'뒷머리 두통, 목이 뻣뻣할 때, 졸음, 눈 피로.',ev:'전통 용도 중심. 한방내과 교수가 춘곤증 졸음에 권한 자리예요.',warn:'목을 세게 꺾거나 누르지 마세요. 갑작스러운 극심한 두통은 응급이에요.'},
+ {id:'GV14',v:'back',x:200,y:150,ly:28,la:'middle',n:'대추',h:'大椎',p:['neck','wake'],
+  loc:'고개를 숙이면 가장 튀어나오는 목뼈(7번 경추) 바로 아래.',find:'고개를 숙이고 목 뒤에서 가장 툭 튀어나온 뼈 아래 홈을 찾아요.',
+  use:'목·어깨 결림, 감기 초기, 졸음.',ev:'전통 용도 중심.',warn:'뼈 위를 세게 누르지 말고 홈만 지그시 눌러요.'},
+ {id:'GB21',v:'back',multi:[[160,160],[240,160]],x:160,y:160,lx:-12,la:'end',n:'견정',h:'肩井',p:['neck','wake'],preg:1,
+  loc:'대추와 어깨 끝(견봉)을 이은 선의 가운데, 어깨 근육 꼭대기.',find:'반대쪽 손을 어깨에 얹으면 가운뎃손가락이 닿는 어깨 위 근육이에요.',
+  use:'어깨 결림, 목 통증, 졸음.',ev:'전통 용도 중심.',warn:'아래로 세게 누르지 말고 근육을 집듯이 눌러요. 고전 문헌에서 출산을 돕는 자리로 쓰여 임신 중에는 피하는 자리로 꼽혀요.'},
+ {id:'BL17',v:'back',multi:[[184,240],[216,240]],x:184,y:240,lx:-12,la:'end',n:'격수',h:'膈兪',p:['wake','digest'],
+  loc:'7번 등뼈 가시돌기 아래에서 양옆 1.5촌. 어깨뼈 아래 끝 높이.',find:'혼자 누르기 어려워요. 다른 사람이 엄지로 등뼈 양옆 근육을 눌러 주거나 공을 대고 기대요.',
+  use:'딸꾹질, 체기, 졸음.',ev:'전통 용도 중심.',warn:'등뼈 자체는 누르지 말고 양옆 근육만 눌러요.'},
+ {id:'BL21',v:'back',multi:[[184,296],[216,296]],x:184,y:296,lx:-12,la:'end',n:'위수',h:'胃兪',p:['digest'],
+  loc:'12번 등뼈 아래에서 양옆 1.5촌.',find:'갈비뼈 가장 아래 끝 높이에서 등뼈 양옆 근육을 눌러요.',
+  use:'소화불량, 위통, 식욕 부진.',ev:'기능성 소화불량 동물 연구에서 중완과 함께 쓰인 자리예요. 사람 지압 근거는 부족해요.',warn:'등뼈 자체는 누르지 마세요.'},
+ {id:'BL23',v:'back',multi:[[184,326],[216,326]],x:184,y:326,lx:-12,la:'end',n:'신수',h:'腎兪',p:['back'],
+  loc:'2번 허리뼈 아래에서 양옆 1.5촌. 대략 배꼽 높이의 등 쪽.',find:'허리에 양손을 얹고 엄지를 등뼈 양옆 근육에 대면 닿는 곳이에요.',
+  use:'만성 허리 통증, 허리가 시리고 힘이 없을 때.',ev:'전통 용도 중심.',warn:'다리 저림이나 마비가 있으면 진료를 먼저 받으세요.'},
+ {id:'BL32',v:'back',multi:[[190,392],[210,392]],x:190,y:392,lx:-14,la:'end',n:'차료',h:'次髎',p:['period','back'],preg:1,
+  loc:'엉치뼈(천골)의 두 번째 구멍 위.',find:'엉덩이 골 위 평평한 뼈에서 가운데 양옆 작은 홈을 손가락으로 찾아요.',
+  use:'생리통, 허리 아래쪽 통증.',ev:'전통 용도 중심.',warn:PREG},
+ {id:'GB30',v:'back',multi:[[148,412],[252,412]],x:252,y:412,lx:14,la:'start',n:'환도',h:'環跳',p:['back','leg'],
+  loc:'엉덩이 바깥쪽, 넓적다리뼈 큰돌기와 엉치뼈 끝을 이은 선의 바깥 1/3 지점.',find:'옆으로 누워 다리를 굽히면 엉덩이 옆에 오목한 곳이 생겨요. 주먹이나 공으로 눌러도 돼요.',
+  use:'엉덩이 통증, 다리로 뻗치는 통증(좌골신경통), 고관절 통증.',ev:'전통 용도 중심.',warn:'다리 저림·마비가 심해지면 진료를 받으세요.'},
+ {id:'BL40',v:'back',multi:[[164,590],[236,590]],x:164,y:590,lx:-12,la:'end',n:'위중',h:'委中',p:['back'],
+  loc:'무릎 뒤 오금 주름의 한가운데.',find:'무릎을 살짝 굽히면 생기는 오금 주름 가운데를 손가락으로 눌러요.',
+  use:'허리·등 통증. "허리와 등은 위중에서 다스린다"는 옛말로 유명해요.',ev:'전통 용도 중심.',warn:'오금에는 혈관과 신경이 지나가요. 약하게 누르고, 정맥류가 있으면 피하세요.'},
+ {id:'BL57',v:'back',multi:[[164,668],[236,668]],x:164,y:668,lx:-12,la:'end',n:'승산',h:'承山',p:['leg','back'],
+  loc:'종아리 뒤, 종아리 근육 두 갈래가 갈라지는 아래 끝의 오목한 곳.',find:'까치발을 들면 종아리에 생기는 ∧ 모양 근육 끝 바로 아래예요.',
+  use:'종아리 쥐, 종아리 피로, 치질.',ev:'전통 용도 중심.',warn:'쥐가 자주 나면 진료를 받아 원인을 확인하세요.'},
+ {id:'BL60',v:'back',multi:[[152,760],[248,760]],x:152,y:760,lx:-12,la:'end',n:'곤륜',h:'崑崙',p:['back','head'],preg:1,
+  loc:'바깥 복사뼈 꼭대기와 아킬레스힘줄 사이의 오목한 곳.',find:'바깥 복사뼈 뒤를 엄지와 검지로 집듯이 눌러요.',
+  use:'발목·허리 통증, 뒷머리 두통.',ev:'전통 용도 중심.',warn:PREG},
+ {id:'KI3',v:'back',multi:[[178,760],[222,760]],x:178,y:760,ly:-16,la:'middle',n:'태계',h:'太谿',p:['calm','leg'],
+  loc:'안쪽 복사뼈 꼭대기와 아킬레스힘줄 사이의 오목한 곳.',find:'안쪽 복사뼈 뒤 홈에서 맥박이 느껴지는 곳이에요.',
+  use:'피로, 발이 찰 때, 잠들기 어려울 때.',ev:'전통 용도 중심.',warn:'발목을 삐었으면 붓기가 빠질 때까지 피하세요.'},
+ {id:'KI1',v:'back',multi:[[166,782],[234,782]],x:166,y:782,lx:-22,la:'end',n:'용천',h:'湧泉',p:['calm','leg','wake'],
+  loc:'발바닥 앞쪽 1/3, 발가락을 구부리면 가장 오목해지는 곳.',find:'발가락을 오므리면 발바닥 앞쪽에 ㅅ자로 패는 곳이에요. 골프공을 굴려도 돼요.',
+  use:'피로, 발이 화끈거리거나 찰 때, 잠들기 어려울 때. 실신 때 깨우는 응급 자리로도 전해져요.',ev:'전통 용도 중심.',warn:'당뇨로 발 감각이 둔하면 세게 누르지 마세요.'},
+/* hand back */
+ {id:'LI4',v:'hback',x:136,y:322,lx:-12,la:'end',n:'합곡',h:'合谷',p:['digest','wake','head','constip'],preg:1,
+  loc:'손등, 둘째 손허리뼈(검지 쪽 뼈) 가운데에서 엄지 쪽 옆.',find:'엄지와 검지를 붙였을 때 가장 볼록 솟는 살의 꼭대기 근처예요. 검지 뼈 옆에 바짝 대고 누르면 뻐근함이 잘 느껴져요.',
+  use:'체했을 때(급체·소화 장애), 두통, 치통, 얼굴 통증, 졸음. 한국에서는 체했을 때 누르는 대표 자리로 알려져 있어요.',
+  ev:'한방에서는 소화 장애를 완화하는 대표 혈로 소개해요. 다만 합곡만 눌러 소화가 좋아지는지 직접 확인한 임상 연구는 찾지 못했어요. 대장암 수술 후 장 기능 회복 침 연구에서 족삼리·내관 등과 함께 자주 쓰인 혈 중 하나예요.',
+  warn:'정확한 위치는 책마다 조금씩 달라요. '+PREG},
+ {id:'EX-UE11',v:'hback',multi:[[137,98],[184,72],[231,88],[274,130],[40,236]],x:184,y:72,ly:-16,la:'middle',n:'십선',h:'十宣',p:['wake'],
+  loc:'열 손가락 끝, 손톱 끝에서 살짝 떨어진 손끝 한가운데.',find:'손가락 끝을 반대 손 엄지손톱으로 꾹꾹 눌러요. 손끝끼리 맞대고 톡톡 두드려도 돼요.',
+  use:'정신이 흐리거나 아찔할 때 깨우는 응급 자리로 전해져요.',ev:'전통 용도 중심. 원래는 사혈(피를 내는) 자리라 집에서는 누르기만 하세요.',warn:'실신·의식 저하는 응급 상황이에요. 지압보다 119 신고가 먼저예요.'},
+ {id:'TE3',v:'hback',x:252,y:282,lx:-12,la:'end',n:'중저',h:'中渚',p:['head'],
+  loc:'손등, 넷째와 다섯째 손허리뼈 사이, 넷째 손가락 마디 바로 아래 오목한 곳.',find:'주먹을 살짝 쥐면 약지·소지 마디 뒤쪽에 오목한 홈이 생겨요.',
+  use:'옆머리 두통, 귀 울림(이명), 손등 통증.',ev:'전통 용도 중심.',warn:'뼈 사이를 세게 비비면 멍이 들 수 있어요.'},
+ {id:'SI3',v:'hback',x:295,y:292,lx:12,la:'start',n:'후계',h:'後谿',p:['neck','back'],
+  loc:'새끼손가락 쪽 손 날, 새끼손가락 마디 바로 아래 손등과 손바닥 살의 경계.',find:'주먹을 쥐면 손바닥 주름 끝이 손 날 쪽으로 볼록 튀어나와요. 그 끝이에요.',
+  use:'목과 어깨가 뻣뻣할 때, 갑자기 허리가 아플 때.',ev:'전통 용도 중심. 한방병원에서 갑작스러운 허리 통증에 권하는 자리로 소개돼요.',warn:'목 통증이 팔 저림을 동반하면 진료를 받으세요.'},
+ {id:'LI1',v:'hback',x:121,y:112,lx:-12,la:'end',n:'상양',h:'商陽',p:['nose'],
+  loc:'검지 엄지 쪽, 손톱 뿌리 모서리에서 살짝 바깥.',find:'반대 손 엄지손톱으로 검지 손톱 모서리 옆을 꾹 눌러요.',
+  use:'목 아픔, 치통.',ev:'전통 용도 중심.',warn:'손톱 주변 상처가 있으면 피하세요.'},
+ {id:'LU11',v:'hback',x:34,y:258,ly:24,la:'middle',n:'소상',h:'少商',p:['nose'],preg:1,
+  loc:'엄지 바깥쪽, 손톱 뿌리 모서리에서 살짝 바깥.',find:'엄지 손톱 옆 모서리를 반대 손 손톱으로 꾹 눌러요.',
+  use:'목이 붓고 아플 때, 기침.',ev:'전통 용도 중심.',warn:'열이 높고 목이 심하게 부으면 진료를 받으세요. 국내 고찰에서 임신 금혈 목록에 들어 있어요.'},
+/* hand palm (coords already mirrored) */
+ {id:'PC9',v:'hpalm',x:216,y:78,ly:-16,la:'middle',n:'중충',h:'中衝',p:['wake'],
+  loc:'가운뎃손가락 끝 한가운데.',find:'가운뎃손가락 끝을 반대 손 엄지와 검지로 집어 꾹 눌러요.',
+  use:'정신이 흐릴 때 깨우는 자리, 마음이 답답할 때.',ev:'전통 용도 중심.',warn:'의식이 흐린 사람에게는 지압보다 119 신고가 먼저예요.'},
+ {id:'PC8',v:'hpalm',x:230,y:302,lx:14,la:'start',n:'노궁',h:'勞宮',p:['calm','digest'],
+  loc:'손바닥 가운데, 둘째와 셋째 손허리뼈 사이.',find:'주먹을 가볍게 쥐었을 때 가운뎃손가락 끝이 닿는 자리예요.',
+  use:'긴장·초조함, 피로, 스트레스로 소화가 안 될 때.',ev:'전통 용도 중심.',warn:'손바닥 상처나 습진이 있으면 피하세요.'},
+ {id:'HT7',v:'hpalm',x:128,y:434,lx:-12,la:'end',n:'신문',h:'神門',p:['calm'],
+  loc:'손목 안쪽 가로 주름 위, 새끼손가락 쪽 힘줄의 엄지 쪽 오목한 곳.',find:'손목 주름을 따라 새끼손가락 쪽 끝으로 가면 단단한 힘줄이 만져져요. 그 바로 안쪽 홈이에요.',
+  use:'잠들기 어려울 때, 불안·두근거림.',ev:'전통 용도 중심. 잠 깨기와는 반대로 차분하게 하는 자리예요.',warn:'두근거림이 잦거나 심하면 진료를 받으세요.'},
+ {id:'PC6',v:'hpalm',x:189,y:496,lx:14,la:'start',n:'내관',h:'內關',p:['nausea','digest','calm'],
+  loc:'손목 안쪽 가로 주름에서 팔꿈치 쪽으로 2촌(손가락 세 개 너비), 두 힘줄 사이.',find:'검지·중지·약지를 손목 주름에 나란히 대고, 검지 반대편 끝 두 힘줄 사이를 눌러요. 멀미 밴드가 누르는 자리예요.',
+  use:'메스꺼움, 멀미, 구토, 체했을 때.',ev:'연구가 여러 편 있지만 결과가 엇갈려요. 임신 중 입덧에는 뚜렷한 효과가 확인되지 않았다는 코크란 리뷰가 있어요.',warn:'구토가 계속되거나 탈수 증상이 있으면 진료를 받으세요.'},
+ {id:'LU10',v:'hpalm',x:296,y:372,lx:12,la:'start',n:'어제',h:'魚際',p:['nose'],
+  loc:'엄지 두덩, 첫째 손허리뼈 가운데쯤 손바닥과 손등 살의 경계.',find:'엄지 아래 도톰한 살(엄지 두덩)의 바깥 가장자리 중간을 눌러요.',
+  use:'목 아픔, 기침, 목이 마르고 칼칼할 때.',ev:'전통 용도 중심.',warn:'기침이 오래가면 진료를 받으세요.'}
+];
+
+
+/* ---- 손 증상 지도 (보내 주신 인포그래픽 기준, 좌표는 손바닥 그림에 맞춤) ---- */
+const ICO={eye:'<ellipse rx="7" ry="4.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle r="2.2" fill="#fff"/>',
+nose:'<path d="M-1 -7 L-3.5 3 Q0 6.5 4.5 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+cloud:'<path d="M-7 4 A3.5 3.5 0 0 1 -6 -3 A4.5 4.5 0 0 1 2.5 -4.5 A3.8 3.8 0 0 1 7 4 Z" fill="#fff"/>',
+battery:'<rect x="-6.5" y="-4" width="11" height="8" rx="1.8" fill="none" stroke="#fff" stroke-width="1.7"/><rect x="5" y="-1.6" width="2.2" height="3.2" fill="#fff"/><rect x="-4.5" y="-2" width="4" height="4" fill="#fff"/>',
+drop:'<path d="M0 -7 C4 -2 5.2 1 5.2 3 A5.2 5.2 0 0 1 -5.2 3 C-5.2 1 -4 -2 0 -7Z" fill="#fff"/>',
+bubble:'<circle cx="-2" cy="1.5" r="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="4.5" cy="-4" r="2.2" fill="#fff"/>',
+knee:'<path d="M-4 -7 L1.5 0 L-2 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+stomach:'<path d="M-1 -7 C-1 -3 4.5 -4 5.5 0.5 C6.2 5 0 7.2 -4 5 C-7 3 -5.5 0 -3 -1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+bean:'<path d="M2 -6.5 C-6.5 -7.5 -7.5 6.5 1 6.5 C5.5 6.5 5.5 2 2 1 C0 0.2 6.5 -5.2 2 -6.5Z" fill="#fff"/>',
+moon:'<path d="M2.5 -6.5 A6.8 6.8 0 1 0 6.5 4 A5.2 5.2 0 1 1 2.5 -6.5Z" fill="#fff"/>',
+navel:'<circle r="5.6" fill="none" stroke="#fff" stroke-width="1.9"/><path d="M-1 -2.2 Q2.2 0 -1 2.2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/>',
+flower:'<g fill="#fff"><circle cy="-3.6" r="2.9"/><circle cx="3.6" r="2.9"/><circle cy="3.6" r="2.9"/><circle cx="-3.6" r="2.9"/></g><circle r="1.9" fill="#ffc94d"/>',
+ring:'<circle r="5.2" fill="none" stroke="#fff" stroke-width="2"/><circle r="1.7" fill="#fff"/>'};
+const HMI=[['eye','#ff8a65'],['nose','#f5b72f'],['cloud','#4fa3e3'],['battery','#ff6b6b'],['drop','#f5b72f'],['bubble','#4fa3e3'],['knee','#4cbb83'],['stomach','#a07ce0'],['stomach','#4cbb83'],['bean','#f5b72f'],['bean','#4fa3e3'],['moon','#a07ce0'],['navel','#4cbb83'],['flower','#ff6b6b'],['drop','#f5b72f'],['ring','#a07ce0']];
+const HM_EV='민간에서 쓰는 손 반사 지도(수지 반사구) 속 자리예요. 반사 요법 체계적 고찰들은 특정 효과를 뒷받침하는 확실한 근거를 찾지 못했어요.';
+const HM=[
+ ['눈',216,100,'L',96,['head'],'가운뎃손가락 끝마디 가운데.','눈 피로'],
+ ['코(비염)',216,140,'R',140,['nose'],'가운뎃손가락 끝마디 아래쪽.','코막힘, 비염'],
+ ['스트레스',263,178,'R',180,['calm'],'검지 가운데 마디.','스트레스, 긴장'],
+ ['피로회복',169,130,'L',132,['wake'],'약지 끝마디.','피로'],
+ ['소변불통',169,182,'L',168,[],'약지 가운데 마디.','소변이 시원찮을 때'],
+ ['딸꾹질',126,196,'L',204,[],'새끼손가락 가운데 마디.','딸꾹질'],
+ ['무릎 통증',126,236,'L',240,['leg'],'새끼손가락 뿌리 마디.','무릎이 아플 때'],
+ ['체했을 때',130,262,'L',276,['digest'],'새끼손가락 뿌리 바로 아래 손바닥.','체함, 소화불량'],
+ ['위(식체)',150,340,'L',334,['digest'],'손바닥 새끼손가락 쪽 가운데.','위가 불편할 때, 먹은 게 얹혔을 때'],
+ ['췌장(메스꺼움)',150,368,'L',368,['nausea'],'손바닥 새끼손가락 쪽, 위 자리 바로 아래. 원본 표기는 "체장"이에요.','메스꺼움'],
+ ['신장',150,396,'L',402,[],'손바닥 새끼손가락 쪽 아래.','붓기, 피로(전통적 설명)'],
+ ['수면(불면증)',140,428,'L',436,['calm'],'손목 위 새끼손가락 쪽, 콩처럼 생긴 작은 뼈(콩알뼈).','잠들기 어려울 때'],
+ ['배꼽',282,318,'R',318,[],'손바닥 엄지 쪽, 엄지 두덩 위.','배가 불편할 때(전통적 설명)'],
+ ['자궁(생리통)',212,392,'R',392,['period'],'손바닥 아래 가운데.','생리통'],
+ ['방광(만성피로)',212,414,'R',426,[],'손바닥 아래 가운데, 손목 가까이.','소변 관련 불편, 만성 피로'],
+ ['생식기',212,436,'R',460,[],'손목 주름 가운데.','생식기 관련 불편(전통적 설명)']
+].map(([n,x,y,col,ty,pp,loc,use],i)=>({id:'HM'+i,kind:'hm',v:'hmap',x,y,col,ty,n,h:'',p:pp,loc,ico:HMI[i][0],clr:HMI[i][1],
+  find:'반대 손 엄지로 그 자리를 뻐근할 정도로 지그시 눌러요. 작은 원을 그리며 문질러도 돼요.',use,ev:HM_EV,
+  warn:'손 반사 지도는 진단 도구가 아니에요. 증상이 계속되면 진료를 받으세요.'}));
+
+/* ---- 귀 반사 지도 (보내 주신 귀 지도 기준) ---- */
+const REG={helix:'귓바퀴 가장자리(테두리)',scapha:'귓바퀴 테두리 안쪽의 길쭉한 고랑',sup:'귀 위쪽 Y자 연골(대이륜)의 윗가지',inf:'귀 위쪽 Y자 연골(대이륜)의 아랫가지',tri:'Y자 연골 두 갈래 사이의 세모난 오목',ahx:'귓구멍 뒤쪽을 따라 세로로 솟은 연골(대이륜 몸통)',cymba:'위쪽 귀 오목(귓구멍 위 연골 다리 위쪽 움푹한 곳)',crus:'귓구멍 위를 가로지르는 연골 다리 주변',cavum:'아래쪽 귀 오목(귓구멍 바로 앞 움푹한 곳)',tragus:'귀구슬(귓구멍 앞 작은 연골)',notch:'귀구슬과 맞귀구슬 사이 패인 곳',antitragus:'맞귀구슬(귓불 바로 위 작은 연골 혹)',lobe:'귓불'};
+const EARUSE={신문:'긴장, 잠들기 어려움, 통증을 가라앉힐 때 가장 많이 쓰는 귀 자리',위:'소화불량, 체함',대장:'변비, 설사',변비:'변비',직장:'변비, 치질',소장:'소화불량, 더부룩함',십이지장:'소화불량, 윗배 통증',분문:'메스꺼움, 구역질',식도:'삼키기 불편할 때, 속쓰림',비:'소화불량, 식욕 부진',간:'피로, 눈 피로, 소화',담:'기름진 음식 뒤 더부룩함',폐:'기침, 가래, 피부 문제',기관:'기침, 가래',심장:'두근거림, 불안',뇌:'머리가 무겁고 어지러울 때',내분비:'생리 불순 등 호르몬 관련 불편(전통적 설명)',자궁:'생리통, 생리 불순',방광:'소변이 잦거나 시원찮을 때',요도:'소변이 잦거나 시원찮을 때',수뇨관:'소변 관련 불편(전통적 설명)',신:'허리 통증, 피로, 귀 울림',삼초:'붓기, 변비(전통적 설명)',눈:'눈 피로, 충혈',태양:'옆머리 두통',이마:'앞머리 두통, 어지러움',치아:'치통',위턱:'치통, 턱 통증',아래턱:'치통, 턱 통증',혀:'입안 염증',내이:'귀 울림, 어지러움',편도선:'목 아픔, 편도 부음',입:'입 주변 염증, 턱 통증',간양:'두통, 혈압이 오를 때(전통적 설명)',충수:'아랫배 통증(전통적 설명)',외생식기:'생식기 관련 불편(전통적 설명)',흉:'가슴·갈비 통증',복부:'배 통증, 생리통',견:'어깨 통증',견관절:'어깨 관절 통증',쇄골:'어깨 앞쪽 통증',목:'목 결림',팔목:'팔·팔꿈치 통증'};
+const EAR_EV='귀 지압(이침) 메타분석에서 변비·불면 등에 효과가 보고됐지만, 근거의 질은 "낮음~매우 낮음"으로 평가됐어요.';
+const EAR=[
+['복숭아뼈',208,87,'o','sup','leg'],['발가락',262,80,'o','sup','leg'],['손가락',328,116,'o','scapha',''],['간양',398,183,'o','helix','head'],
+['자궁',129,157,'o','tri','period'],['변비',140,184,'o','tri','constip'],['신문',197,198,'o','tri','calm'],['손목',355,204,'o','scapha',''],
+['무릎',333,232,'o','sup','leg'],['좌골',155,224,'o','inf','back'],['엉덩이',183,233,'o','inf','back'],['방광',137,245,'o','cymba',''],
+['수뇨관',181,261,'o','cymba',''],['신',222,256,'o','cymba','back'],['대장',129,284,'o','cymba','constip'],['충수',169,298,'o','cymba',''],
+['담',250,283,'o','cymba','digest'],['팔목',376,290,'o','scapha',''],['복부',346,313,'o','ahx','digest'],['소장',199,313,'o','cymba','digest'],
+['십이지장',212,337,'o','crus','digest'],['간',260,354,'o','cymba','digest'],['입',77,343,'o','crus',''],['식도',137,363,'o','crus','digest'],
+['분문',176,381,'o','crus','nausea'],['위',218,387,'o','crus','digest'],['흉',345,369,'o','ahx',''],['기관',65,397,'o','cavum','nose'],
+['폐',138,387,'o','cavum','nose'],['심장',152,415,'o','cavum','calm'],['비',248,413,'o','cavum','digest'],['견',339,410,'o','ahx','neck'],
+['폐',150,443,'o','cavum','nose'],['뇌',131,461,'o','cavum','head'],['목',270,478,'o','ahx','neck'],['견관절',324,463,'o','scapha','neck'],
+['쇄골',292,500,'o','scapha','neck'],['삼초',37,489,'o','tragus',''],['눈',62,505,'o','notch','head'],['내분비',38,512,'i','notch','period'],
+['태양',162,507,'o','antitragus','head'],['이마',126,531,'o','antitragus','head'],['혀',89,568,'o','lobe',''],['아래턱',161,566,'o','lobe',''],
+['위턱',141,586,'o','lobe',''],['치아',37,587,'o','lobe',''],['눈',89,613,'o','lobe','head'],['내이',133,618,'o','lobe',''],
+['치아',30,626,'o','lobe',''],['편도선',89,660,'o','lobe','nose'],['외생식기',85,177,'i','helix',''],['요도',85,210,'i','helix',''],['직장',68,267,'i','helix','constip']
+].map(([n,x,y,side,reg,pp],i)=>({id:'EAR'+i,kind:'ear',v:'ear',x,y,side,n,h:'',p:pp?[pp]:[],
+  lx:(x>360||[0,9,37,50].includes(i))?-10:10,la:(x>360||[0,9,37,50].includes(i))?'end':'start',ly:i===38?-6:i===12?16:undefined,
+  loc:REG[reg]+(side==='i'?' — 귀 안쪽으로 접혀 들어간 면.':'.')+` 귀 반사 지도에서 '${n}'에 대응하는 자리예요.`+(n==='기관'?' 원본 표기는 "기점"이에요.':'')+(n==='팔목'?' 원본 표기를 그대로 썼어요. 표준 귀 지도의 팔꿈치 자리 근처예요(확인 필요).':''),
+  find:'면봉 끝이나 손톱 끝으로 그 근처를 살살 눌러 유난히 뻐근한 점을 찾아요. 귀 지압은 보통 씨앗·자석 패치를 붙이고 하루 몇 번 눌러 줘요.',
+  use:EARUSE[n]||`${n} 부위 통증`,ev:EAR_EV,warn:'귀에 상처·염증·피어싱 부위는 피하세요. 패치를 붙였다면 피부가 빨개지거나 가려우면 바로 떼세요.'}));
+
+/* ---- 족태양방광경 (뒷면 경락선) ---- */
+const MERP={nose:['통천','풍문','폐수','백호','의희'],calm:['심수','궐음수','신당','신맥'],digest:['비수','양강','의사','위창','황문','격관'],constip:['대장수','하료','회양'],
+ back:['기해수','관원수','지실','포황','질변','승부','은문','합양','부양','복삼','중려수','백환수','방광수','소장수','삼초수'],leg:['승근','비양','부극','위양'],neck:['대저','부분','천주','속골'],head:['낙각','옥침','경골','족통곡','지음'],period:['상료','중료']};
+const MER=[
+['통천','通天',190,36,'머리 위, 앞머리 경계에서 4촌 뒤, 정중선 옆 1.5촌.','코막힘, 두통'],['낙각','絡却',190,58,'통천에서 뒤로 1.5촌.','어지러움, 귀 울림'],
+['옥침','玉枕',188,90,'뒤통수 튀어나온 뼈 높이, 정중선 옆 1.3촌.','뒷머리 통증'],['천주','天柱',191,122,'뒷머리 머리카락 경계, 목 뒤 굵은 근육의 바깥 가장자리.','뒷목 뻣뻣함, 두통'],
+['대저','大杼',184,162,'1번 등뼈 아래, 양옆 1.5촌.','목·어깨 결림'],['풍문','風門',184,174,'2번 등뼈 아래, 양옆 1.5촌.','감기 초기, 기침'],
+['폐수','肺兪',184,187,'3번 등뼈 아래, 양옆 1.5촌.','기침, 숨참'],['궐음수','厥陰兪',184,199,'4번 등뼈 아래, 양옆 1.5촌.','가슴 두근거림'],
+['심수','心兪',184,212,'5번 등뼈 아래, 양옆 1.5촌.','두근거림, 불안, 불면'],['독수','督兪',184,224,'6번 등뼈 아래, 양옆 1.5촌.','가슴·배 통증'],
+['간수','肝兪',184,261,'9번 등뼈 아래, 양옆 1.5촌.','눈 피로, 옆구리 통증'],['담수','膽兪',184,274,'10번 등뼈 아래, 양옆 1.5촌.','입이 쓰고 옆구리가 결릴 때'],
+['비수','脾兪',184,286,'11번 등뼈 아래, 양옆 1.5촌.','소화불량, 더부룩함'],['삼초수','三焦兪',184,311,'1번 허리뼈 아래, 양옆 1.5촌.','붓기, 배가 더부룩함'],
+['기해수','氣海兪',184,341,'3번 허리뼈 아래, 양옆 1.5촌.','허리 통증'],['대장수','大腸兪',184,356,'4번 허리뼈 아래, 양옆 1.5촌.','변비, 허리 통증'],
+['관원수','關元兪',184,371,'5번 허리뼈 아래, 양옆 1.5촌.','허리 아래쪽 통증'],['소장수','小腸兪',178,383,'엉치뼈 첫째 구멍 높이, 정중선 옆 1.5촌.','아랫배 통증'],
+['방광수','膀胱兪',178,396,'엉치뼈 둘째 구멍 높이, 정중선 옆 1.5촌.','소변 불편, 엉치 통증'],['중려수','中膂兪',178,405,'엉치뼈 셋째 구멍 높이, 정중선 옆 1.5촌.','허리·엉치 통증'],
+['백환수','白環兪',178,414,'엉치뼈 넷째 구멍 높이, 정중선 옆 1.5촌.','엉치 통증'],['상료','上髎',191,382,'엉치뼈 첫째 구멍.','허리 아래 통증, 생리통'],
+['중료','中髎',192,402,'엉치뼈 셋째 구멍.','허리 아래 통증, 생리통'],['하료','下髎',193,411,'엉치뼈 넷째 구멍.','허리 아래 통증, 변비'],
+['회양','會陽',195,423,'꼬리뼈 끝 양옆 0.5촌.','치질, 설사'],
+['부분','附分',168,174,'2번 등뼈 아래, 양옆 3촌.','어깨·목 결림'],['백호','魄戶',168,187,'3번 등뼈 아래, 양옆 3촌.','기침, 어깨 결림'],
+['고황','膏肓',168,199,'4번 등뼈 아래, 양옆 3촌.','오래된 피로, 기침'],['신당','神堂',168,212,'5번 등뼈 아래, 양옆 3촌.','두근거림, 불안'],
+['의희','譩譆',168,224,'6번 등뼈 아래, 양옆 3촌.','기침, 등 결림'],['격관','膈關',168,236,'7번 등뼈 아래, 양옆 3촌.','딸꾹질, 구토'],
+['혼문','魂門',168,261,'9번 등뼈 아래, 양옆 3촌.','옆구리 통증'],['양강','陽綱',168,274,'10번 등뼈 아래, 양옆 3촌.','소화불량'],
+['의사','意舍',168,286,'11번 등뼈 아래, 양옆 3촌.','배가 더부룩함'],['위창','胃倉',168,298,'12번 등뼈 아래, 양옆 3촌.','위 통증'],
+['황문','肓門',168,311,'1번 허리뼈 아래, 양옆 3촌.','윗배 통증'],['지실','志室',168,326,'2번 허리뼈 아래, 양옆 3촌.','허리 통증'],
+['포황','胞肓',168,396,'엉치뼈 둘째 구멍 높이, 정중선 옆 3촌.','허리·엉치 통증'],['질변','秩邊',168,414,'엉치뼈 넷째 구멍 높이, 정중선 옆 3촌.','엉덩이·다리 통증'],
+['승부','承扶',160,434,'엉덩이 아래 주름 가운데.','엉덩이·허벅지 뒤 통증'],['은문','殷門',160,492,'승부에서 아래로 6촌, 허벅지 뒤 가운데.','허벅지 뒤 통증, 허리 통증'],
+['부극','浮郄',150,576,'오금 주름 바깥쪽에서 위로 1촌.','무릎 뒤 통증'],['위양','委陽',150,592,'오금 주름 바깥쪽 끝, 힘줄 안쪽.','무릎 뒤 통증, 붓기'],
+['합양','合陽',164,616,'위중에서 아래로 2촌.','허리·종아리 통증'],['승근','承筋',164,642,'종아리 근육이 가장 볼록한 곳.','종아리 쥐, 치질'],
+['비양','飛揚',156,690,'곤륜에서 위로 7촌, 승산 바깥 아래.','다리 피로, 두통'],['부양','跗陽',154,730,'곤륜에서 위로 3촌.','발목·허리 통증'],
+['복삼','僕參',158,776,'곤륜 아래 발꿈치뼈 옆.','발꿈치 통증'],
+['신맥','申脈',301,770,'바깥 복사뼈 바로 아래 오목한 곳.','어지러움, 불면, 발목 통증',1],['금문','金門',318,782,'신맥 앞 아래, 발 바깥쪽 뼈 사이 오목한 곳.','발 통증',1],
+['경골','京骨',338,788,'새끼발가락 쪽 발등뼈(5번째) 뿌리 튀어나온 곳 아래.','두통, 허리 통증',1],['속골','束骨',360,788,'새끼발가락 뿌리 마디 뒤 오목한 곳.','두통, 목 결림',1],
+['족통곡','足通谷',374,790,'새끼발가락 뿌리 마디 앞 오목한 곳.','두통, 코피',1],['지음','至陰',388,780,'새끼발가락 바깥쪽 발톱 뿌리 모서리.','두통, 코막힘',1]
+].map(([n,h,x,y,loc,use,single],i)=>{const pp=Object.keys(MERP).filter(k=>MERP[k].includes(n));
+  return{id:'BLm'+i,kind:'mer',v:'back',x,y,multi:single?null:[[x,y],[400-x,y]],n,h,p:pp,preg:n==='지음'?1:0,loc,lx:-10,la:'end',
+  find:y<430&&y>140?'혼자 누르기 어려운 등 자리예요. 다른 사람이 엄지로 눌러 주거나, 테니스공을 벽과 등 사이에 두고 기대요.':'앉아서 손가락으로 지그시 눌러요.',
+  use,ev:'전통 용도 중심. 등 쪽 수혈(○○수)은 이름의 장기와 연결된다고 보는 전통 이론에 따른 쓰임새예요.',
+  warn:n==='지음'?'고전에서 태아 자세를 바꾸는 데 쓴 자리라 임신 중에는 피하는 자리로 꼽혀요(임신 금혈 목록).':'뼈 위는 누르지 말고 양옆 근육만 눌러요. 통증이 심해지면 멈추세요.'}});
+
+P.forEach(q=>q.kind=q.kind||'main');
+P.unshift(...HM);P.push(...EAR,...MER);
+const GEN={b:['e_squint','m_flat'],a:['e_open','m_smile','o_check'],c:['불편한 상태','편해지는 느낌']};
+VIEWS.back.note='몸 뒷면 · 발은 발바닥이 보이게 그렸어요. 아래 버튼으로 방광경 경락선을 켤 수 있어요.';
+
+const $=id=>document.getElementById(id);
+let view='hmap',pur='all',cur='HM7',tm,mer=false;
+const match=p=>pur==='all'||(pur==='preg'?!!p.preg:p.p.includes(pur));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('chips').innerHTML=PUR.map(p=>`<button data-k="${p.k}" class="${p.pg?'pg':''}" aria-pressed="${p.k==='all'}">${p.n}</button>`).join('');
+
+function drawPts(){
+  $('pts').innerHTML=P.filter(p=>p.v===view&&(p.kind!=='mer'||mer)).map(p=>{
+    const r=p.kind==='mer'?5.5:p.kind==='ear'?6.5:p.kind==='hm'?9:8;
+    const dots=(p.multi||[[p.x,p.y]]).map(([x,y])=>`<circle class="hit" cx="${x}" cy="${y}" r="${p.kind==='ear'?12:p.kind==='mer'?7:16}"/><circle class="ring" cx="${x}" cy="${y}" r="${r}"/><circle class="d" cx="${x}" cy="${y}" r="${r}"${p.clr?` style="fill:${p.clr}"`:''}/>`).join('');
+    let lab;
+    if(p.col){const w=40+[...p.n].reduce((a,c)=>a+(/[()]/.test(c)?6:14.5),0),L=p.col==='L',x0=L?92-w:392,ty=p.ty;
+      lab=`<path class="lead" d="M${p.x} ${p.y} L${L?92:392} ${ty}"/><g class="pill"><rect x="${x0}" y="${ty-14}" width="${w}" height="28" rx="14"/><circle cx="${x0+14}" cy="${ty}" r="11" fill="${p.clr}"/><g transform="translate(${x0+14} ${ty})">${ICO[p.ico]}</g><text x="${x0+31}" y="${ty+5}">${esc(p.n)}</text></g>`}
+    else lab=`<text class="lb" x="${p.x+(p.lx||0)}" y="${p.y+(p.ly||(p.kind==='ear'?4:6))}" text-anchor="${p.la||'start'}">${esc(p.n)}</text>`;
+    return `<g class="pt ${p.kind}${p.side==='i'?' in':''}${match(p)?'':' dim'}${p.id===cur?' on':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)}">${p.col?lab+dots:dots+lab}</g>`;
+  }).join('');
+  fitPills();
+}
+function fitPills(){document.querySelectorAll('.pt .pill').forEach(g=>{const t=g.querySelector('text'),r=g.querySelector('rect'),c=g.querySelector('circle'),ic=g.querySelector('g');
+  let tw;try{tw=t.getComputedTextLength()}catch(e){return}if(!tw)return;const w=tw+44,L=+r.getAttribute('x')<200,x0=L?92-w:392;
+  r.setAttribute('x',x0);r.setAttribute('width',w);c.setAttribute('cx',x0+15);ic.setAttribute('transform',`translate(${x0+15} ${c.getAttribute('cy')})`);t.setAttribute('x',x0+32)})}
+function setView(v){
+  view=v;const V=VIEWS[v],body=v==='front'||v==='back',hand=v==='hback'||v==='hpalm'||v==='hmap';
+  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  $('map').setAttribute('viewBox',V.vb);$('map').style.setProperty('--fs',V.fs+'px');
+  $('gBody').style.display=body?'':'none';$('gFront').style.display=v==='front'?'':'none';$('gBack').style.display=v==='back'?'':'none';
+  $('gMer').style.display=v==='back'&&mer?'':'none';$('merBtn').hidden=v!=='back';
+  $('jFace').style.display=v==='front'?'':'none';
+  $('gFace').style.display=v==='face'?'':'none';$('gEar').style.display=v==='ear'?'':'none';
+  $('gHand').style.display=hand?'':'none';
+  $('handG').setAttribute('transform',v==='hback'?'':'translate(400 0) scale(-1 1)');
+  $('hBackD').style.display=v==='hback'?'':'none';$('hPalmD').style.display=v!=='hback'?'':'none';
+  $('viewNote').textContent=V.note;
+  drawPts();
+}
+function setMer(on){mer=on;$('map').classList.toggle('merOn',on);$('merBtn').setAttribute('aria-pressed',on);$('merBtn').textContent=on?'방광경 경락선 숨기기':'방광경 경락선 보기';$('gMer').style.display=view==='back'&&on?'':'none';drawPts()}
+function face(ids){document.querySelectorAll('#face .o').forEach(g=>g.style.opacity=ids.includes(g.id)?1:0)}
+const SUB={hm:'손 증상 지도',ear:'귀 반사 지도',mer:'족태양방광경'};
+function select(id,press){
+  const p=P.find(q=>q.id===id);if(!p)return;cur=id;
+  if(p.kind==='mer'&&!mer){mer=true;$('map').classList.add('merOn');$('merBtn').setAttribute('aria-pressed',true);$('merBtn').textContent='방광경 경락선 숨기기'}
+  if(p.v!==view)setView(p.v);else{$('gMer').style.display=view==='back'&&mer?'':'none';drawPts()}
+  $('pName').textContent=p.h?`${p.n} ${p.h}`:p.n;
+  $('pSub').textContent=p.kind==='main'?p.id:(p.kind==='ear'?`${SUB.ear} · ${p.side==='i'?'귀 안쪽 면':'귀 바깥쪽 면'}`:SUB[p.kind]);
+  $('pTags').innerHTML=p.p.map(k=>`<b>${PUR.find(u=>u.k===k).n}</b>`).join('')+(p.preg?'<b class="pg">임신 중 주의</b>':'');
+  $('pLoc').textContent=p.loc;$('pFind').textContent=p.find;$('pUse').textContent=p.use;$('pEv').textContent=p.ev;$('pWarn').textContent='주의 · '+p.warn;
+  const k=pur!=='all'&&pur!=='preg'&&p.p.includes(pur)?pur:p.p[0];const u=k?PUR.find(q=>q.k===k):GEN;
+  clearTimeout(tm);face(u.b);$('cap').textContent=`누르기 전 · ${u.c[0]}`;
+  tm=setTimeout(()=>{face(u.a);$('cap').textContent=`누른 뒤 기대하는 느낌 · ${u.c[1]}`},1300);
+  if(press){const g=document.querySelector(`.pt[data-id="${id}"]`);if(g){g.classList.remove('press');void g.getBoundingClientRect();g.classList.add('press')}}
+}
+$('pts').addEventListener('click',e=>{const g=e.target.closest('.pt');if(!g)return;select(g.dataset.id,true);if(innerWidth<820)$('face').scrollIntoView({behavior:'smooth',block:'start'})});
+$('pts').addEventListener('keydown',e=>{const g=e.target.closest('.pt');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(g.dataset.id,true)}});
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
+$('merBtn').addEventListener('click',()=>setMer(!mer));
+$('gBody').addEventListener('click',e=>{const j=e.target.closest('.jump');if(j)setView(j.dataset.to==='face'?'face':(view==='back'?'hback':'hmap'))});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pur=b.dataset.k;
+  document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const vis=P.filter(q=>q.v===view&&match(q)&&(q.kind!=='mer'||mer));const first=pur==='all'?null:(vis[0]||P.find(match));if(first)select(first.id,true);else drawPts()});
+function step(d){const list=P.filter(match);let i=list.findIndex(p=>p.id===cur);i=(i+d+list.length)%list.length;select(list[i].id,true)}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+setView('hmap');select('HM7',true);
+}
+</script>
+</body>
+</html>

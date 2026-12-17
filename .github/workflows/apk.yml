@@ -1,0 +1,33 @@
+# app/ 웹앱을 안드로이드 APK로 감싸서 빌드합니다.
+# 결과: Actions 탭 → 해당 실행 → Artifacts의 "kkjp-apk" (zip 안에 app-debug.apk)
+name: Build APK
+on:
+  push:
+    paths: ['app/**', 'android/**', 'index.html', '.github/workflows/apk.yml']
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Copy web files into the app
+        run: |
+          A=android/app/src/main/assets
+          R=android/app/src/main/res/mipmap
+          mkdir -p "$A/app" "$R"
+          cp index.html "$A/index.html"
+          cp app/index.html app/manifest.webmanifest app/icon-192.png app/icon-512.png "$A/app/"
+          cp app/icon-192.png "$R/ic_launcher.png"
+      - name: Build
+        run: gradle -p android assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kkjp-apk
+          path: android/app/build/outputs/apk/debug/*.apk

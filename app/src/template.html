@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>꾹꾹 지압</title>
+<meta name="claude:search" content="증상별 테마를 고르면 누를 혈자리와 시간을 그림과 타이머로 하나씩 따라 하게 해 주는 지압 안내 앱. 부위별 혈자리 목록, 혈자리 상세 설명, 근거 논문 목록, 따라 한 뒤 느낌 기록을 담았다. 휴대폰 앱처럼 생긴 한 화면짜리 웹앱으로, 지압 가이드나 경혈 도감과 비슷하다.">
+<meta name="theme-color" content="#f7f1ea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f1ea,#161210);--card:light-dark(#ffffff,#231d1a);--ink:light-dark(#2f241e,#f1e7de);--mut:light-dark(#8a7466,#b9a596);--line:light-dark(#eee3d8,#362c26);--acc:light-dark(#e2583f,#ff8a72);--accbg:light-dark(#fde9e2,#3a231c);--jade:light-dark(#11897a,#5fd6c5);--lav:light-dark(#efe9fb,#221c31);--lavink:light-dark(#6547c2,#b9a4ff);--warn:light-dark(#8a4b00,#f2b866);--warnbg:light-dark(#fff3df,#2b2114);--skin:#ffd3b6;--skin2:#e39a76;--hair:#3b2a22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+a{color:var(--jade)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:560px;margin:0 auto;min-height:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;min-height:56px;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px;background:var(--bg)}
+.bar h1{flex:1;margin:0;font-size:20px;font-weight:800;line-height:1.2}
+.bar .brand{font-family:'Jua','Gothic A1',sans-serif;font-weight:400;font-size:24px;color:var(--acc)}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ib:active{background:var(--line)}
+.ib svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.on svg{fill:var(--acc);stroke:var(--acc)}
+.pad{padding:0 16px}
+.sec{font-size:14px;font-weight:800;color:var(--mut);margin:22px 16px 8px}
+.card{background:var(--card);border-radius:18px;margin:0 16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 16px;text-align:left;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row:active{background:var(--line)}
+.row .tx{flex:1}
+.row .tx b{display:block;font-weight:700}
+.row .tx small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
+.row .chev{color:var(--mut);font-size:22px;line-height:1}
+.search{display:flex;align-items:center;gap:8px;margin:4px 16px 0;background:var(--card);border-radius:16px;padding:0 14px;min-height:52px}
+.search input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);outline:none;min-height:48px}
+.search svg{width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);font-weight:600;font-size:15px}
+.chip.on{background:var(--acc);color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:16px;background:var(--acc);color:#fff;font-weight:800;font-size:17px}
+.btn.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.btn.soft{background:var(--card);color:var(--ink)}
+.th{width:56px;height:56px;border-radius:12px;background:var(--lav);flex:none;overflow:hidden}
+.th svg{width:100%;height:100%;display:block}
+.note{font-size:13px;color:var(--mut);margin:18px 16px 0;line-height:1.55}
+.warnbox{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:12px 14px;font-size:14px;margin:12px 16px 0}
+.empty{padding:24px 16px;color:var(--mut);text-align:center}
+.mut{color:var(--mut)}
+</style>
+<div id="app" aria-live="polite"></div>
+
+<style>
+.hero{margin:0 16px;border-radius:20px;background:var(--lav);display:flex;align-items:center;gap:14px;padding:14px 16px;width:calc(100% - 32px);text-align:left}
+.hero .th{width:64px;height:64px;background:var(--card)}
+.hero b{display:block;font-size:17px;color:var(--lavink)}
+.hero small{color:var(--mut);font-size:13px}
+.tlead{margin:4px 16px 0;color:var(--mut);font-size:14px}
+.steps .row{align-items:flex-start}
+.steps .th{width:64px;height:64px}
+.num{color:var(--acc);font-weight:800}
+details.caution{margin:12px 16px 0}
+details.caution summary{list-style:none;text-align:center;color:var(--mut);font-size:14px;padding:10px;cursor:pointer;text-decoration:underline}
+details.caution summary::-webkit-details-marker{display:none}
+.fol{padding:0 16px}
+.fol h2{font-size:26px;margin:6px 0 0;line-height:1.2}
+.fol h2 small{font-size:15px;color:var(--mut);font-weight:600;margin-left:8px}
+.figbox{background:var(--card);border-radius:20px;margin:12px 0 0;position:relative;overflow:hidden}
+.figbox svg{width:100%;height:auto;display:block;aspect-ratio:1}
+.figlab{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mut);background:var(--card);border-radius:10px;padding:2px 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 0}
+.seg button{min-height:44px;border-radius:12px;background:var(--card);font-weight:700;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.txt{margin:12px 0 0;font-size:16px;line-height:1.7}
+.txt ol{margin:0;padding-left:1.3em}
+.txt li{margin-bottom:6px}
+.timer{display:flex;align-items:center;gap:16px;margin:14px 0 0;background:var(--card);border-radius:20px;padding:14px}
+.ring{width:96px;height:96px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:800}
+.timer .side{font-weight:800}
+.timer .how{color:var(--mut);font-size:14px}
+.timer .ctl{display:flex;gap:8px;margin-top:8px}
+.timer .ctl button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--accbg);color:var(--acc);font-weight:800}
+.foot{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
+.feel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}
+.feel button{min-height:52px;border-radius:14px;background:var(--card);font-weight:700}
+.feel button[aria-pressed=true]{background:var(--jade);color:#fff}
+.dl{margin:12px 16px 0;background:var(--card);border-radius:18px;padding:14px 16px}
+.dl h3{font-size:14px;color:var(--mut);margin:12px 0 4px}
+.dl h3:first-child{margin-top:0}
+.dl p{margin:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 16px 0}
+.tags span{font-size:13px;font-weight:700;background:var(--accbg);color:var(--acc);border-radius:10px;padding:3px 10px}
+.tags span.pg{background:var(--warnbg);color:var(--warn)}
+.parts{background:var(--lav);min-height:100%}
+.parts .bar{background:var(--lav)}
+.rg{display:flex;gap:8px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
+.rg .chip{flex:none}
+.rg .chip.on{background:var(--lavink)}
+.ref{display:block;text-decoration:none;color:inherit}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>__DEFS__</defs>
+__SYMBOLS__
+</svg>
+
+<script>
+{
+const PTS=__POINTS__;
+const CLASSIC=__CLASSIC__;
+const SICHONG=__SICHONG__;
+const CLASSIC_SRC='https://ko.wikisource.org/wiki/%EB%8F%99%EC%9D%98%EB%B3%B4%EA%B0%90/%EC%B9%A8%EA%B5%AC%ED%8E%B8';
+const REFS={
+ jaseng:['자생한방병원 원장 인터뷰 — 급체엔 합곡, 갑자기 허리가 아플 땐 후계','https://bravo.etoday.co.kr/view/atc_view/14834'],
+ fd2020:['기능성 소화불량에 대한 침·전기침 체계적 고찰 (2020)','https://pmc.ncbi.nlm.nih.gov/articles/PMC7243644'],
+ poi:['대장암 수술 후 장 기능 회복 침 메타분석 — 족삼리·내관·합곡·천추·중완 등','https://pmc.ncbi.nlm.nih.gov/articles/PMC10411531'],
+ st36:['족삼리 혈위 주사와 수술 후 장폐색 메타분석','https://pmc.ncbi.nlm.nih.gov/articles/PMC4909358'],
+ pc6:['임신 초기 메스꺼움·구토와 지압·침 — 코크란 리뷰 요약','https://evidence.unboundmedicine.com/evidence/view/EBMG/454901/0/'],
+ sp6:['삼음교 침·지압과 원발성 생리통 메타분석 (2013)','https://pmc.ncbi.nlm.nih.gov/articles/PMC3600281'],
+ six:['사총혈·육총혈(내관·지구 추가) 고찰','https://koreascience.kr/article/JAKO202432472148656.pdf'],
+ wake:['각성 지압 소규모 연구 소개 (대학생 39명)','https://www.psychologytoday.com/us/articles/200512/wide-awake-acupressure'],
+ kormedi:['한방내과 교수의 춘곤증 지압 — 풍지·태양·대추·견정·격수','https://kormedi.com/1200297/'],
+ preg1:['임신 금침혈 합곡·삼음교 고찰 (대한침구의학회지, 2008)','https://koreascience.kr/article/JAKO200824766014493.pub?lang=en'],
+ preg2:['임신 중 금기 혈자리 사용 RCT 고찰 (2019)','https://pmc.ncbi.nlm.nih.gov/articles/PMC6918516'],
+ who:['WHO 서태평양지역 표준 경혈 위치 (2008)','https://pmc.ncbi.nlm.nih.gov/articles/PMC2862941'],
+ dgbg:['동의보감 침구편 원문 (위키문헌)',CLASSIC_SRC]
+};
+const T=(id,g,t,steps,refs,warn)=>({id,g,t,steps:steps.map(([p,how,tl,sec,sides])=>({p,how,tl,sec,sides})),refs,warn});
+const THEMES=[
+ T('digest','배·속','체했을 때·소화가 안 될 때',[['LI4','엄지로 꾹 눌렀다 떼기를 반복','양쪽 1분씩',60,2],['PC6','엄지로 지그시','양쪽 1분씩',60,2],['ST36','엄지로 지그시','양쪽 2분씩',120,2],['CV12','세 손가락으로 부드럽게 원 그리기','1분',60,1]],['jaseng','fd2020','poi','st36','dgbg'],'식사 직후 30분은 배(중완)를 누르지 마세요. 임신 중이면 합곡은 빼세요. 명치가 심하게 아프거나 식은땀·구토가 함께 오면 바로 진료를 받으세요.'),
+ T('nausea','배·속','속이 메스껍고 멀미할 때',[['PC6','엄지로 지그시. 멀미가 나기 전에 미리','양쪽 2분씩',120,2],['ST36','엄지로 지그시','양쪽 1분씩',60,2]],['pc6','poi'],'구토가 계속되거나 물도 못 마시면 진료를 받으세요.'),
+ T('constip','배·속','변비가 있을 때',[['ST25','양손 손끝으로 양쪽을 동시에 부드럽게','1분',60,1],['TE6','엄지로 지그시','양쪽 1분씩',60,2],['ST37','엄지로 지그시','양쪽 1분씩',60,2],['LI4','엄지로 꾹 눌렀다 떼기','양쪽 1분씩',60,2]],['poi','six'],'임신 중이면 배와 합곡은 누르지 마세요. 2주 넘게 이어지거나 피가 섞여 나오면 진료를 받으세요.'),
+ T('period','배·속','생리통이 있을 때',[['SP6','엄지로 지그시','양쪽 2분씩',120,2],['SP10','엄지로 지그시','양쪽 1분씩',60,2],['CV6','손바닥을 대고 따뜻하게 누르기','1분',60,1],['LR3','엄지로 지그시','양쪽 1분씩',60,2]],['sp6','preg1','preg2'],'임신 가능성이 있으면 삼음교는 누르지 마세요. 진통제가 듣지 않을 만큼 아프면 진료를 받으세요.'),
+ T('head','머리·코','머리가 아플 때',[['LI4','엄지로 꾹 눌렀다 떼기','양쪽 1분씩',60,2],['GB20','양손 엄지로 양쪽을 동시에 위로 밀듯이','1분',60,1],['EX-HN5','양손 중지로 양쪽을 동시에','1분',60,1],['LR3','엄지로 지그시','양쪽 1분씩',60,2]],['who','dgbg'],'갑자기 생긴 극심한 두통, 말이 어눌해지거나 한쪽 팔다리에 힘이 빠지면 지압하지 말고 바로 119에 연락하세요.'),
+ T('eye','머리·코','눈이 피로할 때',[['BL2','양쪽 엄지로 동시에 아주 약하게','30초',30,1],['TE23','양쪽 중지로 동시에','30초',30,1],['EX-HN5','양손 중지로 양쪽을 동시에','1분',60,1],['GB20','양손 엄지로 양쪽을 동시에','1분',60,1]],['who'],'눈알은 절대 누르지 마세요. 콘택트렌즈는 빼고 하세요. 시력이 갑자기 떨어지면 진료를 받으세요.'),
+ T('nose','머리·코','코가 막힐 때',[['LI20','양쪽 검지로 동시에 위아래로 문지르기','1분',60,1],['GV23','중지로 지그시','1분',60,1],['LI4','엄지로 꾹 눌렀다 떼기','양쪽 1분씩',60,2],['LU7','엄지로 지그시','양쪽 1분씩',60,2]],['who'],'열이 높거나 코피가 나면 지압을 멈추세요. 임신 중이면 합곡은 빼세요.'),
+ T('sleep','잠·기분','잠이 안 올 때',[['HT7','엄지로 지그시','양쪽 1분씩',60,2],['PC6','엄지로 지그시','양쪽 1분씩',60,2],['SP6','엄지로 지그시','양쪽 1분씩',60,2],['KI1','엄지로 지그시 또는 공 굴리기','양쪽 1분씩',60,2]],['who'],'임신 중이면 삼음교는 빼세요. 불면이 3주 넘게 이어지면 진료를 받아 보세요.'),
+ T('wake','잠·기분','졸리고 집중이 안 될 때',[['GB20','양손 엄지로 양쪽을 동시에 꾹꾹','1분',60,1],['EX-HN5','양손 중지로 양쪽을 동시에','30초',30,1],['LI4','엄지로 세게 꾹꾹','양쪽 30초씩',30,2],['PC9','손끝을 집어 꾹','양쪽 20초씩',20,2]],['wake','kormedi'],'운전 중 졸리면 지압 대신 반드시 차를 세우고 쉬세요. 임신 중이면 합곡은 빼세요.'),
+ T('stress','잠·기분','긴장되고 마음이 답답할 때',[['EX-HN3','검지로 지그시','1분',60,1],['CV17','세 손가락으로 부드럽게','1분',60,1],['PC8','엄지로 지그시','양쪽 1분씩',60,2],['LR3','엄지로 지그시','양쪽 1분씩',60,2]],['who'],'가슴 통증·숨참이 갑자기 생기면 지압하지 말고 바로 병원으로 가세요.'),
+ T('neck','몸·통증','목과 어깨가 결릴 때',[['GB20','양손 엄지로 양쪽을 동시에','1분',60,1],['GB21','반대 손으로 근육을 집듯이','양쪽 1분씩',60,2],['SI3','엄지로 지그시','양쪽 1분씩',60,2],['EX-UE8','누르면서 목을 천천히 돌리기','양쪽 1분씩',60,2]],['kormedi'],'목 통증이 팔 저림을 동반하면 진료를 받으세요. 임신 중이면 견정은 빼세요.'),
+ T('back','몸·통증','허리가 아플 때',[['EX-UE7','누르면서 허리를 천천히 움직이기','양쪽 1분씩',60,2],['SI3','엄지로 지그시','양쪽 1분씩',60,2],['BL40','손가락으로 약하게','양쪽 1분씩',60,2],['BL23','양손 엄지로 양쪽을 동시에','1분',60,1]],['jaseng','dgbg'],'다리가 저리거나 힘이 빠지거나, 대소변 조절이 안 되면 바로 진료를 받으세요.'),
+ T('leg','몸·통증','종아리에 쥐가 나고 다리가 무거울 때',[['BL57','엄지로 지그시','양쪽 1분씩',60,2],['GB34','엄지로 지그시','양쪽 1분씩',60,2],['SP9','엄지로 지그시','양쪽 1분씩',60,2]],['who'],'한쪽 종아리만 붓고 아프면 혈전일 수 있어요. 바로 진료를 받으세요.')
+];
+const KW={digest:['체','소화','속','더부룩','배부','위','명치','가스','트림'],nausea:['메스','멀미','구역','토','울렁','입덧','차멀미','뱃멀미'],constip:['변비','변','배변','똥','화장실','장'],period:['생리','월경','배아','아랫배','하복부'],head:['두통','머리','편두통','관자'],eye:['눈','시력','침침','건조','모니터','안구'],nose:['코','비염','콧물','재채기','막힘','감기'],sleep:['잠','불면','수면','못 자','안 와'],wake:['졸','피곤','집중','춘곤','하품','멍'],stress:['긴장','스트레스','불안','답답','화','떨','가슴'],neck:['목','어깨','결림','뻐근','거북목','담'],back:['허리','요통','삐끗','디스크','등'],leg:['쥐','종아리','다리','붓기','부종','무릎','저림']};
+const GROUPS=['배·속','머리·코','잠·기분','몸·통증'];
+const VB={front:[400,830],back:[400,830],face:[400,440],hback:[400,540],hpalm:[400,540]};
+const VNAME={front:'몸 앞쪽',back:'몸 뒤쪽',face:'얼굴',hback:'손등',hpalm:'손바닥'};
+const byId=Object.fromEntries(PTS.map(p=>[p.id,p]));
+const MAIN=PTS.filter(p=>p.kind==='main');
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('kkjp-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('kkjp-'+k,JSON.stringify(v))}catch(e){}}};
+let favs=store.get('favs',[]),recs=store.get('recs',[]),query='',region='all';
+
+function regionOf(p){const v=p.v;if(v==='face')return '얼굴·머리';if(v==='hback'||v==='hpalm')return '손·팔';
+ if(v==='front'){if(p.id==='LI15')return '목·어깨';if(p.x<120||p.x>280)return p.y<460?'손·팔':'다리·발';if(p.y<170)return '목·어깨';if(p.y<420)return '가슴·배';return '다리·발'}
+ if(p.y<175)return '목·어깨';if(p.y<445)return '등·허리';return '다리·발'}
+const REGIONS=['얼굴·머리','목·어깨','손·팔','가슴·배','등·허리','다리·발'];
+function short(t){return String(t).split(/,|\(|\.(?=\s|$)/)[0]}
+
+function fig(p,size,big){
+ const [W,H]=VB[p.v];const c=(p.multi||[[p.x,p.y]])[0];
+ const x0=Math.max(0,Math.min(W-size,c[0]-size/2)),y0=Math.max(0,Math.min(H-size,c[1]-size/2));
+ const r=size/(big?22:14),pts=(p.multi||[[p.x,p.y]]).filter(([x,y])=>x>=x0&&x<=x0+size&&y>=y0&&y<=y0+size);
+ const dots=pts.map(([x,y])=>`${big?`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--acc)" stroke-width="${r/3}" opacity=".35"><animate attributeName="r" values="${r};${r*2.6};${r}" dur="1.8s" repeatCount="indefinite"/></circle>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${p.kind==='tung'?'#7a4fd6':'var(--acc)'}" stroke="#fff" stroke-width="${r/3}"/>`).join('');
+ return `<svg viewBox="${x0} ${y0} ${size} ${size}" role="img" aria-label="${esc(p.n)} 위치 그림"><use href="#v-${p.v}" width="${W}" height="${H}"/>${dots}</svg>`;
+}
+const thumb=p=>`<span class="th">${fig(p,p.v==='front'||p.v==='back'?140:170)}</span>`;
+const ICO={back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'};
+const ic=(k,lab,cls,id)=>`<button class="ib${cls?' '+cls:''}"${id?` id="${id}"`:''} aria-label="${lab}"><svg viewBox="0 0 24 24">${ICO[k]}</svg></button>`;
+const bar=(title,left,right)=>`<div class="bar">${left||''}<h1>${title}</h1>${right||''}</div>`;
+const backBtn=ic('back','뒤로','', 'goBack');
+
+function go(h){if(location.hash.slice(1)===h)render();else location.hash=h}
+function themeRow(t){return `<button class="row" data-go="theme-${t.id}"><span class="tx"><b>${esc(t.t)}</b><small>${t.steps.map(s=>byId[s.p].n).join(' · ')}</small></span><span class="chev">›</span></button>`}
+function pointRow(p){return `<button class="row" data-go="point-${p.id}">${thumb(p)}<span class="tx"><b>${esc(p.n)} <span class="mut" style="font-weight:400;font-size:13px">${esc(p.h||'')}</span></b><small>${esc(short(p.loc))}</small></span><span class="chev">›</span></button>`}
+
+function homeBody(){
+ const fav=THEMES.filter(t=>favs.includes(t.id));
+ let body;
+ if(query.trim()){
+  const q=query.trim().toLowerCase(),m=s=>String(s||'').toLowerCase().includes(q);
+  const toks=q.split(/\s+/).filter(Boolean);const ts=THEMES.filter(t=>m(t.t)||m(t.g)||toks.some(k=>(KW[t.id]||[]).some(w=>k.includes(w)||(k.length>1&&w.includes(k)))));const ps=MAIN.filter(p=>m(p.n)||m(p.h)||m(p.id)||m(p.use));
+  body=`<div class="sec">테마 ${ts.length}</div>${ts.length?`<div class="card">${ts.map(themeRow).join('')}</div>`:'<div class="empty">맞는 테마가 없어요</div>'}
+  ${ps.length?`<div class="sec">혈자리 ${ps.length}</div><div class="card">${ps.slice(0,40).map(pointRow).join('')}</div>`:ts.length?'':'<div class="empty">맞는 혈자리도 없어요. 예: 체했어, 두통, 어깨</div>'}`;
+ }else{
+  body=`<div class="sec">부위로 찾기</div><button class="hero" data-go="parts"><span class="th">${fig(byId.LI4,170)}</span><span><b>혈자리 ${MAIN.length}곳을 부위별로</b><small>얼굴 · 목 · 손 · 배 · 등 · 다리</small></span></button>
+  ${fav.length?`<div class="sec">내 지압</div><div class="chips">${fav.map(t=>`<button class="chip" data-go="theme-${t.id}"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--acc)"><path d="${ICO.star.match(/d="([^"]+)"/)[1]}"/></svg>${esc(t.t)}</button>`).join('')}</div>`:''}
+  ${GROUPS.map(g=>`<div class="sec">${g}</div><div class="card">${THEMES.filter(t=>t.g===g).map(themeRow).join('')}</div>`).join('')}
+  <div class="sec">더 보기</div><div class="card"><button class="row" data-go="records"><span class="tx"><b>내 기록</b><small>따라 한 뒤 남긴 느낌 ${recs.length}개</small></span><span class="chev">›</span></button><button class="row" data-go="evidence"><span class="tx"><b>근거 자료</b><small>테마마다 참고한 논문과 고전</small></span><span class="chev">›</span></button><a class="row" id="fullmap" href="../index.html" style="text-decoration:none;color:inherit"><span class="tx"><b>전체 혈자리 지도</b><small>손·귀·몸 그림 위에서 보기</small></span><span class="chev">›</span></a></div>
+  <p class="note">이 앱은 의료기기가 아니며 질병을 진단하거나 치료하지 않아요. 증상이 심하거나 오래가면 진료를 받으세요. 기록은 이 기기에만 저장돼요.</p>`;
+ }
+ return body;
+}
+function home(){
+ return `${bar('<span class="brand">꾹꾹 지압</span>','','<button class="chip" id="toEv" style="min-height:40px">근거 자료</button>')}
+ <label class="search"><svg viewBox="0 0 24 24">${ICO.search}</svg><input id="q" type="search" placeholder="어디가 불편하세요? 예: 체했어" value="${esc(query)}" autocomplete="off"></label><div id="hb">${homeBody()}</div>`;
+}
+
+function theme(id){
+ const t=THEMES.find(x=>x.id===id);if(!t)return home();
+ const on=favs.includes(id);
+ const pg=t.steps.some(s=>byId[s.p].preg);
+ return `${bar('',backBtn,ic('star',on?'내 지압에서 빼기':'내 지압에 담기',on?'on':'','favBtn'))}
+ <div class="pad"><h2 style="font-size:26px;margin:0;line-height:1.25">${esc(t.t)}</h2><p class="tlead">혈자리 ${t.steps.length}곳 · 약 ${Math.round(t.steps.reduce((a,s)=>a+s.sec*s.sides,0)/60)}분</p></div>
+ <div class="pad" style="display:grid;gap:8px;margin-top:14px"><button class="btn" data-go="follow-${t.id}-0">따라 하기 시작</button></div>
+ <details class="caution"${pg?' open':''}><summary>누르기 전 주의 읽기</summary><div class="warnbox" style="margin:0">${esc(t.warn)}<br>아프면 바로 멈추고, 상처·멍·염증이 있는 곳은 피하세요.</div></details>
+ <div class="sec">누를 자리</div>
+ <div class="card steps">${t.steps.map((s,i)=>{const p=byId[s.p];return `<button class="row" data-go="point-${p.id}">${thumb(p)}<span class="tx"><b><span class="num">${i+1}.</span> ${esc(p.n)} <span class="mut" style="font-weight:400;font-size:13px">${esc(short(p.loc))}</span></b><small>${esc(s.how)} · ${esc(s.tl)}</small></span><span class="chev">›</span></button>`}).join('')}</div>
+ <p class="note">근거: ${t.refs.map(r=>`<a href="${REFS[r][1]}" target="_blank" rel="noopener">${esc(REFS[r][0])}</a>`).join(' · ')}</p>`;
+}
+
+let tick=null,phase='find',side=0,left=0,running=false,feel=null;
+function follow(id,i){
+ const t=THEMES.find(x=>x.id===id);if(!t)return home();
+ if(i>=t.steps.length)return done(t);
+ const s=t.steps[i],p=byId[s.p];
+ return `${bar(`<span style="font-size:15px;font-weight:600;color:var(--mut)">${esc(t.t)}</span>`,ic('close','그만하기','','closeF'),`<span class="mut" style="padding-right:12px;font-weight:700">${i+1}/${t.steps.length}</span>`)}
+ <div class="fol"><h2>${esc(p.n)}<small>${esc(short(p.loc))}</small></h2>
+ <div class="figbox"><span class="figlab">${phase==='find'?'① 찾기':'② 누르기'} · ${VNAME[p.v]}</span>${fig(p,p.v==='front'||p.v==='back'?250:p.v==='face'?280:380,1)}</div>
+ <div class="seg"><button id="phF" aria-pressed="${phase==='find'}">① 찾기</button><button id="phP" aria-pressed="${phase==='press'}">② 누르기</button></div>
+ ${phase==='find'?`<div class="txt"><ol><li>${esc(p.loc)}</li><li>${esc(p.find)}</li><li>그 근처에서 가장 오목하고 뻐근한 곳을 찾아요.</li></ol></div>`
+ :`<div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><span class="t" id="tt">${fmt(left)}</span></div>
+  <div><div class="side">${s.sides===2?(side===0?'첫 번째 쪽':'반대쪽'):'한 번에'}</div><div class="how">${esc(s.how)} · ${esc(s.tl)}</div><div class="ctl"><button id="tgo">${running?'잠깐 멈춤':'시작'}</button><button id="trs" style="background:var(--card);color:var(--mut)">처음부터</button></div></div></div>
+  <div class="warnbox" style="margin:12px 0 0">${esc(p.warn)}</div>`}
+ <div class="foot"><button class="btn" data-go="follow-${t.id}-${i+1}">${i+1<t.steps.length?'다음 지압점 ›':'다 했어요'}</button></div></div>`;
+}
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function done(t){
+ return `${bar('',ic('close','닫기','','closeF'),'')}
+ <div class="fol"><h2 style="font-size:28px">수고했어요</h2><p class="mut" style="margin:6px 0 0">${esc(t.t)} · ${t.steps.length}곳을 모두 눌렀어요.</p>
+ <p style="font-weight:800;margin:24px 0 0">누르기 전보다 지금은 어때요?</p>
+ <div class="feel">${['나아졌어요','비슷해요','더 불편해요'].map(f=>`<button data-feel="${f}" aria-pressed="${feel===f}">${f}</button>`).join('')}</div>
+ <p class="note" style="margin:10px 0 0">고르면 이 기기에만 기록이 남아요.</p>
+ <div class="foot"><button class="btn" id="saveF" ${feel?'':'disabled style="opacity:.5"'}>기록하고 닫기</button></div></div>`;
+}
+
+function point(id){
+ const p=byId[id];if(!p)return home();
+ const ts=THEMES.filter(t=>t.steps.some(s=>s.p===id));
+ const cl=[CLASSIC[id]?'동의보감 침구편 '+CLASSIC[id]:'',SICHONG[id]||''].filter(Boolean);
+ return `${bar('',backBtn,'')}
+ <div class="pad"><h2 style="font-size:28px;margin:0;line-height:1.2">${esc(p.n)} <span class="mut" style="font-size:17px;font-weight:600">${esc(p.h||'')} · ${esc(p.code||p.id)}</span></h2></div>
+ <div class="tags">${p.preg?'<span class="pg">임신 중 주의</span>':''}<span>${VNAME[p.v]}</span>${p.kind==='tung'?'<span>동씨기혈</span>':''}</div>
+ <div class="figbox" style="margin:12px 16px 0">${fig(p,p.v==='front'||p.v==='back'?250:p.v==='face'?280:380,1)}</div>
+ <div class="dl"><h3>위치</h3><p>${esc(p.loc)}</p><h3>찾는 법</h3><p>${esc(p.find)}</p><h3>쓰임새</h3><p>${esc(p.use)}</p><h3>근거</h3><p class="mut" style="font-size:14px">${esc(p.ev)}</p>${cl.length?`<h3>고전 원문</h3><p class="mut" style="font-size:14px">${cl.map(esc).join('<br>')} ${CLASSIC[id]?`<a href="${CLASSIC_SRC}" target="_blank" rel="noopener">원문 보기</a>`:''}</p>`:''}</div>
+ <div class="warnbox">주의 · ${esc(p.warn)}</div>
+ ${ts.length?`<div class="sec">이 자리를 쓰는 테마</div><div class="card">${ts.map(themeRow).join('')}</div>`:''}`;
+}
+
+function parts(){
+ const list=MAIN.filter(p=>region==='all'||regionOf(p)===region);
+ return `<div class="parts">${bar('부위로 찾기',backBtn,'')}
+ <div class="rg">${['all',...REGIONS].map(r=>`<button class="chip${region===r?' on':''}" data-rg="${r}">${r==='all'?'전체':r}</button>`).join('')}</div>
+ ${(region==='all'?REGIONS:[region]).map(r=>{const l=list.filter(p=>regionOf(p)===r);return l.length?`<div class="sec">${r} ${l.length}</div><div class="card">${l.map(pointRow).join('')}</div>`:''}).join('')}
+ <p class="note">위치는 WHO 서태평양지역 표준 경혈 위치(2008)를 기준으로 했어요. 그림 속 점은 대략적인 위치이니 "찾는 법"을 따라 더듬어 찾으세요.</p><div style="height:16px"></div></div>`;
+}
+function evidence(){
+ return `${bar('근거 자료',backBtn,'')}<p class="note" style="margin-top:0">테마마다 참고한 논문과 자료예요. 대부분의 혈자리는 전통 용도 중심이라 근거가 약하고, 연구가 있어도 침 연구가 많아요.</p>
+ ${THEMES.map(t=>`<div class="sec">${esc(t.t)}</div><div class="card">${t.refs.map(r=>`<a class="row ref" href="${REFS[r][1]}" target="_blank" rel="noopener"><span class="tx"><b style="font-weight:600;font-size:15px">${esc(REFS[r][0])}</b></span><span class="chev">›</span></a>`).join('')}</div>`).join('')}<div style="height:16px"></div>`;
+}
+function records(){
+ return `${bar('내 기록',backBtn,'')}${recs.length?`<div class="card">${recs.slice().reverse().map(r=>`<div class="row"><span class="tx"><b>${esc(r.t)}</b><small>${esc(r.d)}</small></span><span style="font-weight:800;color:${r.f==='나아졌어요'?'var(--jade)':r.f==='더 불편해요'?'var(--acc)':'var(--mut)'}">${esc(r.f)}</span></div>`).join('')}</div>
+ <div class="pad" style="margin-top:14px"><button class="btn soft" id="clrRec">기록 모두 지우기</button></div>`:'<div class="empty">아직 기록이 없어요.<br>테마를 따라 한 뒤 느낌을 남겨 보세요.</div>'}`;
+}
+
+function stopT(){clearInterval(tick);tick=null;running=false}
+function render(){
+ const h=decodeURIComponent(location.hash.slice(1));const a=$('#app');let m;
+ if(!h.startsWith('follow-'))stopT();
+ if(!h)a.innerHTML=home();
+ else if(m=h.match(/^theme-(.+)$/))a.innerHTML=theme(m[1]);
+ else if(m=h.match(/^follow-(.+)-(\d+)$/)){a.innerHTML=follow(m[1],+m[2])}
+ else if(m=h.match(/^point-(.+)$/))a.innerHTML=point(m[1]);
+ else if(h==='parts')a.innerHTML=parts();
+ else if(h==='evidence')a.innerHTML=evidence();
+ else if(h==='records')a.innerHTML=records();
+ else a.innerHTML=home();
+ const fm=$('#fullmap');if(fm&&/claude|claudeusercontent/.test(location.host))fm.remove();
+}
+let lastFollow='';
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);
+ if(h.startsWith('follow-')&&h!==lastFollow){const m=h.match(/^follow-(.+)-(\d+)$/);const t=m&&THEMES.find(x=>x.id===m[1]);const s=t&&t.steps[+m[2]];phase='find';side=0;stopT();left=s?s.sec:0;feel=null}
+ lastFollow=h;render();window.scrollTo(0,0)});
+
+function startT(){const m=location.hash.slice(1).match(/^follow-(.+)-(\d+)$/);const t=THEMES.find(x=>x.id===m[1]),s=t.steps[+m[2]];
+ running=true;tick=setInterval(()=>{left--;const tt=$('#tt'),arc=$('#arc');if(tt)tt.textContent=fmt(Math.max(0,left));if(arc)arc.setAttribute('stroke-dashoffset',276.5*(1-left/s.sec));
+  if(left<=0){stopT();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+   if(s.sides===2&&side===0){side=1;left=s.sec}render()}},1000);render()}
+
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
+ const b=e.target.closest('button,a');if(!b)return;
+ if(b.id==='goBack'){history.length>1?history.back():go('');return}
+ if(b.id==='closeF'){stopT();go('');return}
+ if(b.id==='toEv'){go('evidence');return}
+ if(b.id==='favBtn'){const id=location.hash.slice(1).replace('theme-','');favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];store.set('favs',favs);render();return}
+ if(b.id==='phF'){phase='find';stopT();render();return}
+ if(b.id==='phP'){phase='press';render();return}
+ if(b.id==='tgo'){running?(stopT(),render()):startT();return}
+ if(b.id==='trs'){const m=location.hash.slice(1).match(/^follow-(.+)-(\d+)$/);const s=THEMES.find(x=>x.id===m[1]).steps[+m[2]];stopT();side=0;left=s.sec;render();return}
+ if(b.dataset.feel){feel=b.dataset.feel;render();return}
+ if(b.id==='saveF'&&feel){const m=location.hash.slice(1).match(/^follow-(.+)-(\d+)$/);const t=THEMES.find(x=>x.id===m[1]);const d=new Date();
+  recs.push({t:t.t,f:feel,d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`});store.set('recs',recs);feel=null;go('records');return}
+ if(b.dataset.rg){region=b.dataset.rg;render();return}
+ if(b.id==='clrRec'){recs=[];store.set('recs',recs);render();return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;const hb=$('#hb');if(hb)hb.innerHTML=homeBody();const fm=$('#fullmap');if(fm&&/claude|claudeusercontent/.test(location.host))fm.remove()}});
+lastFollow=location.hash.slice(1);
+if(lastFollow.startsWith('follow-')){const m=lastFollow.match(/^follow-(.+)-(\d+)$/);const t=m&&THEMES.find(x=>x.id===m[1]);const s=t&&t.steps[+m[2]];left=s?s.sec:0}
+render();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+window.kkjp={THEMES,PTS};
+}
+</script>
+</body>
+</html>

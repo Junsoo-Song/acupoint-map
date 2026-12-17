@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>전신 혈자리 지도</title>
-<meta name="claude:search" content="손 증상 지도, 귀 반사 지도, 몸 앞뒤·얼굴·손의 혈자리를 점으로 표시한 인터랙티브 지도. 뒷면에서는 방광경 경락선을 켤 수 있다. 혈자리를 누르면 위치 찾는 법, 전통적인 용도, 연구 근거, 주의사항이 나오고 증상이 풀리는 캐릭터 그림이 움직인다. 잠 깨기, 소화, 두통, 생리통, 허리 통증 같은 목적별로 골라 보고 임신 중 피할 자리도 확인할 수 있다. 지압 가이드, 경혈 도감, 전신 지압점 차트.">
+<meta name="claude:search" content="손 증상 지도, 귀 반사 지도, 몸 앞뒤·얼굴·손의 혈자리를 점으로 표시한 인터랙티브 지도. 뒷면에서는 방광경 경락선을, 앞뒷면과 손등에서는 동씨기혈을 켤 수 있고, 아래에 사암침 정격·승격 처방표가 있다. 혈자리를 누르면 위치 찾는 법, 전통적인 용도, 연구 근거, 주의사항이 나오고 증상이 풀리는 캐릭터 그림이 움직인다. 잠 깨기, 소화, 두통, 생리통, 허리 통증 같은 목적별로 골라 보고 임신 중 피할 자리도 확인할 수 있다. 지압 가이드, 경혈 도감, 전신 지압점 차트.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outl
 </style>
 <header class="band top" style="padding-bottom:12px"><div class="wrap">
   <h1><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M17 28 C4 19 0 13 0 8 A8 8 0 0 1 17 5 A8 8 0 0 1 34 8 C34 13 30 19 17 28Z" fill="#ff8f80"/></svg>증상별 <em>혈자리</em> 지도<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="margin-left:6px;vertical-align:4px"><path d="M15 0 L18 12 L30 15 L18 18 L15 30 L12 18 L0 15 L12 12Z" fill="#ffc94d"/></svg></h1>
-  <p>손 증상 지도에서 시작해 귀, 얼굴, 몸 앞뒤까지 볼 수 있어요. 목적을 고르거나 점을 누르면 위치 찾는 법, 쓰임새, 연구 근거와 주의사항이 그림과 함께 나와요.</p>
+  <p>손 증상 지도에서 시작해 귀, 얼굴, 몸 앞뒤까지 볼 수 있어요. 동씨기혈과 사암침 처방표, 동의보감 원문도 담았어요. 목적을 고르거나 점을 누르면 위치 찾는 법, 쓰임새, 연구 근거와 주의사항이 그림과 함께 나와요.</p>
   <div class="chips" id="chips" role="group" aria-label="목적별 보기"></div>
 </div></header>
 
@@ -66,6 +66,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outl
 .mer-t{margin:8px 0 0;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #1a8fa0;background:var(--bg);color:#1a8fa0;font-weight:700}
 .mer-t[aria-pressed=true]{background:#1a8fa0;color:#fff}
 .pt.mer .d{stroke-width:1.5;fill:#1a8fa0}
+.tung-t{border-color:#7a4fd6;color:#7a4fd6}.tung-t[aria-pressed=true]{background:#7a4fd6;color:#fff}
+.pt.tung .d{fill:#7a4fd6;stroke-width:2}
+.pt.sec .lb,.pt.tung .lb{display:none}
+.pt.sec.show .lb,.pt.sec.on .lb,.pt.tung.show .lb,.pt.tung.on .lb{display:inline}
 .pt.mer .lb{display:none}
 .pt.mer.on .lb{display:inline}
 .pt.ear .d{stroke-width:1.5;fill:#1aa6b7}
@@ -86,7 +90,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outl
   <div class="seg" id="views" role="group" aria-label="보기 선택">
     <button data-v="hmap">손 증상 지도</button><button data-v="ear">귀</button><button data-v="front">앞면</button><button data-v="back">뒷면</button><button data-v="face">얼굴</button><button data-v="hback">손등</button><button data-v="hpalm">손바닥</button>
   </div>
-  <button id="merBtn" class="mer-t" aria-pressed="false" hidden>방광경 경락선 보기</button>
+  <button id="merBtn" class="mer-t" aria-pressed="false" hidden>방광경 경락선 보기</button> <button id="tungBtn" class="mer-t tung-t" aria-pressed="false" hidden>동씨기혈 보기</button>
   <p id="viewNote"></p>
   <svg id="map" viewBox="0 0 400 830" role="img" aria-label="혈자리가 표시된 몸 그림">
     <defs>
@@ -199,6 +203,7 @@ dl{margin:0;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 14px}
 dt{font-weight:800;font-size:14px;color:var(--mut);padding-top:2px}
 dd{margin:0}
 #pEv{font-size:14px}
+#pCl{font-size:14px;color:var(--mut)}#pCl a{color:var(--jade)}
 .warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px}
 .nav{display:flex;gap:8px}
 .nav button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
@@ -243,6 +248,7 @@ dd{margin:0}
     <dt>찾는 법</dt><dd id="pFind"></dd>
     <dt>전통 용도</dt><dd id="pUse"></dd>
     <dt>연구 근거</dt><dd id="pEv"></dd>
+    <dt id="clT" hidden>고전 원문</dt><dd id="pCl" hidden></dd>
   </dl>
   <div class="warn" id="pWarn"></div>
   <div class="nav"><button id="prev">← 이전 혈자리</button><button id="next">다음 혈자리 →</button></div>
@@ -269,6 +275,27 @@ dd{margin:0}
 .notes a{color:var(--jade)}
 footer{border-top:1px solid var(--line)}
 </style>
+<style>
+.saam{background:light-dark(#fff1e6,#241c18)}
+.saam p{max-width:72ch;color:var(--mut);margin:0 0 12px}
+.scroll{overflow-x:auto}
+#saamT{border-collapse:collapse;width:100%;background:var(--card);border-radius:16px;overflow:hidden;font-size:15px}
+#saamT th,#saamT td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#saamT th{background:light-dark(#ffe3d3,#3a2c25);font-weight:700}
+#saamT td:first-child{font-weight:800;white-space:nowrap}
+#saamT .code{font:inherit;font-size:14px;border:0;background:var(--jadebg);color:var(--jade);border-radius:10px;padding:3px 8px;margin:2px 2px 2px 0;cursor:pointer;font-weight:700}
+#saamT span.code{background:light-dark(#f5ece6,#2e2621);color:var(--ink);cursor:default}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0 3px 7.5em!important}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mut);font-weight:700}}
+</style>
+<section class="band saam" id="saam"><div class="wrap">
+  <h2>사암침 정격·승격 처방표</h2>
+  <p>사암침법은 조선 중기 사암도인이 만든 침법으로, 오행의 상생·상극 원리로 경혈을 골라요. 약해진 장부는 정격(正格)으로 보하고, 넘치는 장부는 승격(勝格)으로 억눌러요. 처방마다 보(補)하는 두 자리와 사(瀉)하는 두 자리로 이뤄져요.</p>
+  <p><b>침 처방표예요.</b> 보·사는 침의 방향·깊이·호흡 같은 시술법으로 나누는 것이라 손가락 지압으로는 재현할 수 없어요. 혈자리 이름을 누르면 지도에서 위치를 볼 수 있어요(지도에 있는 자리만).</p>
+  <div class="scroll"><table class="stack" id="saamT"><thead><tr><th>장부</th><th>정격 · 보</th><th>정격 · 사</th><th>승격 · 보</th><th>승격 · 사</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">표는 오행 규칙(虛則補其母, 實則瀉其子, 抑官·補讐)으로 계산해 논문 표(Medical Acupuncture, 2015)와 대조했어요. 24개 처방 중 22개가 일치했고, 방광승격·삼초정격의 한 자리는 논문 표에 족규음(GB44)으로 적혀 있지만 오행 규칙상 족임읍(GB41)이 맞아 규칙을 따랐어요. 간정격·간승격은 국내 연구 동향 논문의 구성과도 같아요.</p>
+</div></section>
+
 <footer class="band"><div class="wrap">
   <h2>공통으로 누르는 법</h2>
   <ol class="how">
@@ -289,12 +316,19 @@ footer{border-top:1px solid var(--line)}
         <li>임신 중이라면 '임신 중 주의' 버튼으로 표시되는 자리는 누르지 말고, 다른 자리도 전문가와 상의하세요.</li>
         <li>배는 식사 직후에 누르지 말고, 목·얼굴은 약하게 눌러요. 눈알은 절대 누르지 않아요.</li>
         <li>갑작스럽고 심한 두통, 가슴 통증, 의식 저하는 응급 상황이에요. 지압보다 119가 먼저예요.</li>
+        <li>동씨기혈과 사암침은 원래 침으로 시술하는 방법이에요. 이 페이지는 위치와 쓰임새를 알려 줄 뿐이에요.</li>
+        <li>경혈학(상·하)·침구학 교재 원문은 저작권 때문에 직접 확인하지 못했어요. 14경맥 위치는 WHO 서태평양지역 표준 경혈 위치(2008)를 기준으로 정리했어요.</li>
       </ul>
     </div>
     <div>
       <h2>참고한 자료</h2>
       <ul>
-        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2862941">WHO 표준 경혈 위치(2008) 소개</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2862941">WHO 표준 경혈 위치(2008) 소개</a> · <a href="https://medbox.org/document/who-standard-acupuncture-point-locations-in-the-western-pacific-region">WHO 표준 원문(PDF)</a></li>
+        <li><a href="https://ko.wikisource.org/wiki/%EB%8F%99%EC%9D%98%EB%B3%B4%EA%B0%90/%EC%B9%A8%EA%B5%AC%ED%8E%B8">동의보감 침구편 원문(위키문헌)</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4491154/">사암침 정격·승격 처방표 — Medical Acupuncture(2015)</a></li>
+        <li><a href="https://koreascience.kr/article/JAKO201810852361426.pdf">사암침법 간정격·간승격 연구 동향</a> · <a href="https://koreascience.kr/article/JAKO202032555265334.pdf">사암침법 한격·열격 경혈 구성 고찰</a></li>
+        <li><a href="https://koreascience.kr/article/JAKO202432472148656.pdf">사총혈·육총혈(내관·지구 추가) 고찰</a></li>
+        <li><a href="https://www.attiliodalberto.com/acupuncture/master-tungs-acupuncture.php">동씨기혈 대표혈 위치·쓰임 정리</a> · <a href="https://mail.mastertungacupuncture.org/acupuncture/tung/points/list?page=1">동씨기혈 위치 목록(대백 위치 이견 포함)</a></li>
         <li><a href="https://trialsjournal.biomedcentral.com/articles/10.1186/1745-6215-12-173/tables/1">백회·합곡 표준 위치 표기</a></li>
         <li><a href="https://bravo.etoday.co.kr/view/atc_view/14834">자생한방병원 — 급체엔 합곡, 갑작스러운 허리 통증엔 후계</a></li>
         <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7243644">기능성 소화불량 침·전기침 체계적 고찰(2020)</a></li>
@@ -328,8 +362,10 @@ const PUR=[
  {k:'neck',n:'목·어깨',b:['e_squint','m_flat','o_neck'],a:['e_open','m_smile','o_check'],c:['목과 어깨가 뻣뻣함','뭉친 곳이 풀리는 느낌']},
  {k:'back',n:'허리·엉덩이',b:['e_squint','m_flat','o_bolt'],a:['e_open','m_smile','o_check'],c:['허리가 뻐근하고 아픔','움직이기 편한 느낌']},
  {k:'period',n:'생리통',b:['e_squint','m_flat','o_knot'],a:['e_calm','m_smile','o_check'],c:['아랫배가 쥐어짜듯 아픔','통증이 누그러지는 느낌']},
- {k:'leg',n:'다리 쥐·붓기',b:['e_squint','m_flat','o_bolt'],a:['e_open','m_smile','o_check'],c:['종아리가 당기고 부음','다리가 가벼운 느낌']},
- {k:'nose',n:'코막힘·목 아픔',b:['e_squint','m_flat','o_nose','o_throat'],a:['e_open','m_smile','o_check'],c:['코가 막히고 목이 칼칼함','숨쉬기 편한 느낌']},
+ {k:'arm',n:'팔·손목·어깨',b:['e_squint','m_flat','o_bolt'],a:['e_open','m_smile','o_check'],c:['팔·어깨가 시큰함','움직이기 편한 느낌']},
+ {k:'leg',n:'다리·무릎·쥐',b:['e_squint','m_flat','o_bolt'],a:['e_open','m_smile','o_check'],c:['종아리가 당기고 부음','다리가 가벼운 느낌']},
+ {k:'face',n:'얼굴·턱·치통',b:['e_squint','m_flat','o_bolt'],a:['e_open','m_smile','o_check'],c:['턱·이가 욱신거림','편해지는 느낌']},
+ {k:'nose',n:'코·목·기침',b:['e_squint','m_flat','o_nose','o_throat'],a:['e_open','m_smile','o_check'],c:['코가 막히고 목이 칼칼함','숨쉬기 편한 느낌']},
  {k:'preg',n:'임신 중 주의',pg:1}
 ];
 const VIEWS={
@@ -390,7 +426,7 @@ const P=[
  {id:'GB34',v:'front',multi:[[146,624],[254,624]],x:146,y:624,lx:-14,la:'end',n:'양릉천',h:'陽陵泉',p:['leg','neck'],
   loc:'종아리 바깥 위쪽, 종아리뼈(비골) 머리 앞 아래의 오목한 곳.',find:'무릎 바깥 아래에 동그랗게 튀어나온 뼈를 찾고, 그 앞 아래 홈을 눌러요.',
   use:'근육이 뭉치고 저릴 때, 옆구리 통증, 다리 쥐.',ev:'전통 용도 중심.',warn:'무릎 바깥쪽 신경이 지나가서 너무 세게 누르면 저릴 수 있어요.'},
- {id:'SP9',v:'front',multi:[[186,624],[214,624]],x:186,y:624,ly:-16,la:'middle',n:'음릉천',h:'陰陵泉',p:['leg'],
+ {id:'SP9',v:'front',multi:[[186,624],[214,624]],x:186,y:624,ly:26,la:'middle',n:'음릉천',h:'陰陵泉',p:['leg'],
   loc:'정강이 안쪽 위, 정강이뼈 안쪽 끝이 꺾이는 곳 아래의 오목한 곳.',find:'정강이뼈 안쪽 모서리를 따라 무릎 쪽으로 밀어 올리면 손가락이 걸리는 곳이에요.',
   use:'다리 붓기, 소변이 시원찮을 때, 무릎 통증.',ev:'전통 용도 중심.',warn:'붓기가 한쪽만 심하거나 갑자기 생기면 진료를 받으세요.'},
  {id:'ST36',v:'front',multi:[[160,652],[240,652]],x:160,y:652,lx:-14,la:'end',n:'족삼리',h:'足三里',p:['digest','nausea','leg'],
@@ -581,26 +617,120 @@ const MER=[
   use,ev:'전통 용도 중심. 등 쪽 수혈(○○수)은 이름의 장기와 연결된다고 보는 전통 이론에 따른 쓰임새예요.',
   warn:n==='지음'?'고전에서 태아 자세를 바꾸는 데 쓴 자리라 임신 중에는 피하는 자리로 꼽혀요(임신 금혈 목록).':'뼈 위는 누르지 말고 양옆 근육만 눌러요. 통증이 심해지면 멈추세요.'}});
 
+
+/* ---- v2 추가: 14경맥 보강 (WHO 표준 위치 기준), 동씨기혈, 동의보감 원문 ---- */
+const EV0='전통 용도 중심.';
+const ADD=[
+['LU9','hpalm',[[276,442]],12,4,'start','태연','太淵',['nose'],0,'손목 안쪽 가로 주름의 엄지 쪽 끝, 요골동맥(맥이 뛰는 곳) 바로 바깥.','손목 주름 엄지 쪽에서 맥이 뛰는 곳 바로 옆 오목한 데를 엄지로 눌러요.','기침, 숨참, 손목 통증.','맥이 뛰는 동맥 위는 세게 누르지 마세요.'],
+['LU7','hpalm',[[290,486]],12,4,'start','열결','列缺',['nose','neck'],0,'손목 주름에서 팔꿈치 쪽으로 1.5촌, 요골 붓돌기 위 엄지 쪽 가장자리.','두 손의 엄지·검지 사이를 서로 걸어 맞잡으면 검지 끝이 닿는 오목한 곳이에요.','기침, 목 결림, 편두통. 사총혈가의 "머리와 목은 열결에서 찾는다(頭項尋列缺)"로 알려져 있어요.','손목을 다쳤으면 피하세요.'],
+['PC7','hpalm',[[189,442]],-12,-8,'end','대릉','大陵',['calm','arm'],0,'손목 안쪽 가로 주름 가운데, 두 힘줄 사이.','손목을 살짝 구부리면 도드라지는 두 힘줄 사이, 주름 위를 눌러요.','가슴 답답함, 불안, 손목 통증.','손 저림이 계속되면 진료를 받으세요(손목터널증후군 확인).'],
+['PC5','hpalm',[[189,526]],14,4,'start','간사','間使',['calm','nausea'],0,'손목 주름에서 팔꿈치 쪽으로 3촌, 두 힘줄 사이(내관 위 1촌).','내관에서 엄지 너비 하나만큼 팔꿈치 쪽으로 올라가요.','가슴 두근거림, 메스꺼움.','두근거림이 잦으면 진료를 받으세요.'],
+['HT5','hpalm',[[130,466]],-12,4,'end','통리','通里',['calm'],0,'손목 주름에서 팔꿈치 쪽으로 1촌, 새끼손가락 쪽 힘줄의 엄지 쪽.','신문에서 엄지 너비 하나만큼 팔꿈치 쪽으로 올라가요.','두근거림, 갑자기 목소리가 안 나올 때.','두근거림이 잦으면 진료를 받으세요.'],
+['HT8','hpalm',[[150,302]],-12,4,'end','소부','少府',['calm'],0,'손바닥, 넷째와 다섯째 손허리뼈 사이. 주먹을 쥐면 새끼손가락 끝이 닿는 곳.','주먹을 가볍게 쥐고 새끼손가락 끝이 닿는 자리를 눌러요.','두근거림, 가슴 답답함, 손바닥 열감.','손바닥 상처가 있으면 피하세요.'],
+['LI5','hback',[[128,432]],-12,4,'end','양계','陽谿',['arm','face'],0,'손목 등쪽 엄지 쪽, 엄지를 젖히면 생기는 두 힘줄 사이 오목한 곳(해부학적 코담배갑).','엄지를 위로 젖히면 손목 엄지 쪽에 생기는 삼각형 홈이에요.','손목 통증, 두통, 치통.','손목을 다쳤으면 피하세요.'],
+['TE4','hback',[[230,440]],12,4,'start','양지','陽池',['arm'],0,'손목 등쪽 가로 주름 위, 손가락 펴는 힘줄의 새끼손가락 쪽 오목한 곳.','손목을 뒤로 살짝 젖히면 손등 쪽 주름 가운데에서 약간 새끼손가락 쪽 홈이에요.','손목 통증, 손발이 찰 때.','손목을 다쳤으면 피하세요.'],
+['TE5','hback',[[226,496]],12,4,'start','외관','外關',['head','arm'],0,'손목 등쪽 주름에서 팔꿈치 쪽으로 2촌, 두 뼈(요골·척골) 사이.','손등 쪽에서 내관의 정확히 반대편이에요.','옆머리 두통, 귀 울림, 손목·팔 통증, 감기 초기.','세게 비비면 멍이 들 수 있어요.'],
+['TE6','hback',[[226,524]],12,4,'start','지구','支溝',['constip'],0,'손목 등쪽 주름에서 팔꿈치 쪽으로 3촌, 두 뼈 사이.','외관에서 엄지 너비 하나 더 팔꿈치 쪽이에요.','변비, 옆구리 통증. 사총혈에 내관과 함께 더해 "육총혈"로 묶기도 해요.','변비가 오래가면 진료를 받으세요.'],
+['SI6','hback',[[272,462]],12,4,'start','양로','養老',['neck','head'],0,'손목 등쪽 새끼손가락 쪽, 튀어나온 척골 머리의 엄지 쪽 오목한 곳.','손바닥을 가슴 쪽으로 돌리면 손목 뼈 옆에 생기는 홈이에요.','눈이 침침할 때, 어깨·팔 통증, 목을 삐었을 때.','손목을 다쳤으면 피하세요.'],
+['SI4','hback',[[296,396]],12,4,'start','완골','腕骨',['arm','neck'],0,'손 날, 다섯째 손허리뼈 바닥과 세모뼈 사이의 오목한 곳.','후계에서 손 날을 따라 손목 쪽으로 미끄러지면 뼈 사이 홈에 걸려요.','손목·손가락 통증, 목 결림.','손목을 다쳤으면 피하세요.'],
+['EX-UE8','hback',[[162,286]],-12,4,'end','외노궁(낙침)','外勞宮',['neck'],0,'손등, 둘째와 셋째 손허리뼈 사이, 손가락 마디에서 손목 쪽으로 0.5촌.','손등에서 검지·중지 뼈 사이를 마디 바로 뒤에서 눌러요.','자고 일어나 목이 안 돌아갈 때(낙침). 누르면서 목을 천천히 돌려요.','목 통증이 팔 저림을 동반하면 진료를 받으세요.'],
+['EX-UE7','hback',[[168,344],[246,346]],-12,4,'end','요통점','腰痛點',['back'],0,'손등, 둘째·셋째 손허리뼈 사이와 넷째·다섯째 사이, 손목 주름과 손가락 마디의 가운데 높이. 한 손에 두 곳.','손등 가운데 높이의 뼈 사이 홈 두 곳을 엄지와 검지로 집듯이 눌러요.','갑자기 허리를 삐끗했을 때. 누르면서 허리를 천천히 움직여요.','다리 저림·마비가 있으면 진료를 먼저 받으세요.'],
+['EX-UE9','hback',[[112,268],[160,262],[208,258],[254,268]],0,-16,'middle','팔사','八邪',['arm'],0,'손등, 손가락 사이 물갈퀴 끝 바로 위. 한 손에 네 곳.','손가락 사이 물갈퀴 살을 반대 손 엄지와 검지로 집어 눌러요.','손가락 저림·붓기, 손등 통증.','손가락이 붓고 뜨거우면 진료를 받으세요.'],
+['ST4','face',[[164,302],[236,302]],-12,4,'end','지창','地倉',['face'],0,'입꼬리 바로 바깥, 동공 아래 선.','입꼬리에서 바깥으로 살짝 옆을 눌러요.','입이 돌아갔을 때(안면 마비), 침 흘림.','안면 마비는 진료가 먼저예요.'],
+['ST6','face',[[106,318],[294,318]],-12,4,'end','협거','頰車',['face'],0,'아래턱 모서리에서 앞 위로 손가락 하나 너비, 이를 악물면 볼록 솟는 근육 위.','이를 꽉 물면 솟는 턱 근육의 가장 높은 곳이에요.','치통, 턱 통증, 이 악물기.','턱관절이 아프면 세게 누르지 마세요.'],
+['ST7','face',[[96,248],[304,248]],-12,4,'end','하관','下關',['face'],0,'귀 앞, 광대뼈 활 아래 오목한 곳(입을 다물었을 때).','입을 다문 채 귀 바로 앞 광대뼈 아래 홈을 찾아요. 입을 벌리면 홈이 닫혀요.','치통, 턱관절 통증, 귀 울림.','턱관절 소리·통증이 계속되면 진료를 받으세요.'],
+['ST8','face',[[116,118],[284,118]],0,-14,'middle','두유','頭維',['head'],0,'이마 모서리 머리카락 경계에서 0.5촌 안, 정중선에서 4.5촌.','이마 양쪽 모서리 머리카락 경계 바로 안쪽을 눌러요.','앞머리·옆머리 두통, 어지러움.','머리를 다친 직후에는 피하세요.'],
+['GB14','face',[[150,142],[250,142]],0,-12,'middle','양백','陽白',['head','face'],0,'눈썹 위 1촌, 동공 바로 위.','눈썹 가운데에서 엄지 너비 하나 위를 눌러요.','이마 두통, 눈 피로, 눈꺼풀 떨림.','얼굴은 약하게 눌러요.'],
+['TE23','face',[[282,172],[118,172]],10,-10,'start','사죽공','絲竹空',['head'],0,'눈썹 바깥 끝의 오목한 곳.','눈썹 꼬리 끝을 따라가면 뼈 가장자리 홈이 만져져요.','눈 피로, 옆머리 두통.','눈알 쪽으로 누르지 마세요.'],
+['BL1','face',[[170,190],[230,190]],-12,0,'end','정명','睛明',['head'],0,'눈 안쪽 구석에서 살짝 위, 코뼈 옆 오목한 곳.','눈을 감고 눈 안쪽 구석 위 코뼈 가장자리를 아주 약하게 눌러요.','눈 피로, 눈 충혈, 눈물 흘림.','눈알을 누르지 않도록 뼈 가장자리만 아주 약하게 눌러요. 콘택트렌즈는 빼세요.'],
+['GV23','face',[[200,96]],12,4,'start','상성','上星',['nose','head'],0,'앞머리 경계에서 1촌 안, 정중선.','앞머리 경계 가운데에서 엄지 너비 하나 위를 눌러요.','코막힘, 콧물, 앞머리 두통.','머리를 다친 직후에는 피하세요.'],
+['CV24','face',[[200,334]],12,4,'start','승장','承漿',['face'],0,'아랫입술 아래 턱 오목한 곳의 가운데.','아랫입술 바로 아래 움푹한 곳을 눌러요.','입 주변 통증, 치통, 침 흘림.','얼굴은 약하게 눌러요.'],
+['LI15','front',[[114,176],[286,176]],-12,4,'end','견우','肩髃',['arm','neck'],0,'어깨 끝 앞쪽. 팔을 옆으로 들면 어깨 끝에 생기는 두 오목 중 앞쪽.','팔을 옆으로 들면 어깨뼈 끝 앞쪽에 생기는 홈이에요.','어깨 통증, 팔을 들기 어려울 때(오십견).','어깨를 다쳤으면 피하세요.'],
+['LU5','front',[[98,326],[302,326]],-14,8,'end','척택','尺澤',['nose','arm'],0,'팔꿈치 안쪽 가로 주름 위, 굵은 힘줄(위팔두갈래근 힘줄)의 엄지 쪽 오목한 곳.','팔꿈치를 살짝 굽혀 주름 위 굵은 힘줄을 찾고, 그 엄지 쪽 홈을 눌러요.','기침, 목 아픔, 팔꿈치 통증.','팔꿈치 안쪽에는 혈관이 지나가요. 약하게 누르세요.'],
+['LI10','front',[[82,348],[318,348]],-12,4,'end','수삼리','手三里',['arm','digest'],0,'곡지에서 손목 쪽으로 2촌, 팔 바깥쪽.','곡지에서 손가락 세 개 너비만큼 손목 쪽으로 내려가 근육을 눌러요.','팔꿈치·팔 통증(테니스 엘보), 배 통증.','멍이 잘 드는 자리예요. 세게 비비지 마세요.'],
+['LR14','front',[[176,250],[224,250]],-12,4,'end','기문','期門',['digest','calm'],0,'젖꼭지 바로 아래, 여섯째 갈비 사이(가슴 정중선에서 4촌).','젖꼭지에서 갈비뼈 두 칸 아래 사이를 눌러요.','옆구리 결림, 가슴 답답함, 소화불량, 스트레스.','갈비뼈 위는 세게 누르지 마세요.'],
+['LR13','front',[[124,296],[276,296]],-12,4,'end','장문','章門',['digest'],0,'옆구리, 열한째 갈비뼈 끝 바로 아래.','팔꿈치를 굽혀 옆구리에 붙이면 팔꿈치 끝이 닿는 곳 근처의 갈비뼈 끝이에요.','더부룩함, 옆구리 통증, 소화불량.','갈비뼈 끝은 약하게 눌러요.'],
+['CV10','front',[[200,296]],14,4,'start','하완','下脘',['digest'],0,'배꼽 위 2촌, 정중선.','배꼽에서 손가락 세 개 너비 위를 눌러요.','소화불량, 배가 더부룩함.','식사 직후는 피하고 약하게 눌러요.'],
+['CV22','front',[[200,156]],14,4,'start','천돌','天突',['nose'],0,'목 아래, 가슴뼈 위 끝의 오목한 곳(흉골 위 패임) 가운데.','쇄골 사이 목 아래 움푹한 곳이에요.','기침, 목에 뭔가 걸린 느낌.','바로 뒤가 기도예요. 아래쪽으로 아주 약하게만 누르고, 숨이 막히면 즉시 멈추세요.'],
+['GB31','front',[[134,482],[266,482]],-12,4,'end','풍시','風市',['leg'],0,'허벅지 바깥 가운데. 차렷 자세에서 가운뎃손가락 끝이 닿는 곳.','바르게 서서 팔을 내리면 가운뎃손가락 끝이 닿는 허벅지 바깥이에요.','허벅지 바깥 저림, 다리 힘 빠짐, 가려움.','저림이 계속되면 진료를 받으세요.'],
+['EX-LE5','front',[[154,602],[174,602],[226,602],[246,602]],-14,0,'end','슬안','膝眼',['leg'],0,'무릎을 굽혔을 때 무릎뼈 아래 양옆에 생기는 두 오목한 곳(무릎 눈).','무릎을 90도로 굽히면 무릎뼈 아래 안쪽·바깥쪽에 홈 두 개가 생겨요.','무릎 통증.','무릎이 붓고 뜨거우면 진료를 먼저 받으세요.'],
+['LR8','front',[[190,594],[210,594]],0,-12,'middle','곡천','曲泉',['leg','period'],0,'무릎 안쪽, 무릎을 굽혔을 때 생기는 주름 안쪽 끝의 오목한 곳.','무릎을 굽히고 오금 주름을 안쪽 끝까지 따라가 힘줄 앞 홈을 눌러요.','무릎 안쪽 통증, 아랫배 통증, 소변 불편.','무릎이 붓고 뜨거우면 진료를 받으세요.'],
+['ST37','front',[[160,692],[240,692]],-14,4,'end','상거허','上巨虛',['constip','digest'],0,'족삼리에서 아래로 3촌, 정강이뼈 앞 모서리에서 바깥으로 손가락 하나.','족삼리에서 네 손가락 너비 더 내려가요.','설사, 변비, 아랫배 통증. 수술 후 장 기능 회복 침 연구에서도 쓰인 자리예요.','정강이에 상처가 있으면 피하세요.'],
+['ST40','front',[[148,674],[252,674]],-14,4,'end','풍륭','豐隆',['nose','digest'],0,'바깥 복사뼈 끝에서 위로 8촌(무릎과 발목 사이 가운데), 정강이뼈 앞 모서리에서 바깥으로 손가락 두 개.','무릎 아래 주름과 바깥 복사뼈를 이은 선의 가운데에서 정강이뼈 바깥으로 두 손가락이에요.','가래, 기침, 어지러움, 더부룩함.','정강이에 상처가 있으면 피하세요.'],
+['GB39','front',[[150,726],[250,726]],-14,20,'end','현종','懸鍾',['neck','leg'],0,'바깥 복사뼈 끝에서 위로 3촌, 종아리뼈(비골) 앞 가장자리.','바깥 복사뼈에서 네 손가락 너비 위, 뼈 앞쪽이에요.','목 결림, 다리 저림.','다리 저림이 계속되면 진료를 받으세요.'],
+['ST41','front',[[234,762],[166,762]],12,4,'start','해계','解谿',['leg','digest'],0,'발목 앞 가로 주름 가운데, 두 힘줄 사이.','발등을 위로 당기면 발목 앞에 도드라지는 두 힘줄 사이예요.','발목 통증, 두통, 소화불량, 변비.','발목을 삐었으면 붓기가 빠질 때까지 피하세요.'],
+['GB40','front',[[150,770],[250,770]],-12,4,'end','구허','丘墟',['leg'],0,'바깥 복사뼈 앞 아래의 오목한 곳.','바깥 복사뼈 앞 아래 모서리를 따라가면 손가락이 쏙 들어가요.','발목 삠 뒤 통증, 옆구리 통증.','발목을 막 삐었다면 냉찜질과 진료가 먼저예요.'],
+['GB41','front',[[154,786],[246,786]],-12,8,'end','족임읍','足臨泣',['head'],0,'발등 바깥쪽, 넷째·다섯째 발허리뼈가 만나는 곳 앞의 오목한 곳.','넷째·다섯째 발가락 사이에서 발목 쪽으로 밀어 올리면 뼈에 걸려 멈추는 곳이에요.','편두통, 옆구리 통증, 발등 통증.','발등 혈관이 지나가니 세게 비비지 마세요.'],
+['ST44','front',[[162,796],[238,796]],-14,10,'end','내정','內庭',['face','digest'],0,'발등, 둘째와 셋째 발가락 사이 물갈퀴 끝 바로 뒤.','둘째·셋째 발가락 사이 갈퀴 살 바로 뒤를 눌러요.','치통, 잇몸 통증, 속쓰림, 코피.','발가락 사이 피부가 헐었으면 피하세요.'],
+['LR2','front',[[218,796],[182,796]],0,22,'middle','행간','行間',['head','calm'],0,'발등, 엄지와 둘째 발가락 사이 물갈퀴 끝 바로 뒤.','엄지·둘째 발가락 사이 갈퀴 살 바로 뒤를 눌러요.','두통, 눈 충혈, 화가 날 때, 잇몸 통증.','발가락 사이 피부가 헐었으면 피하세요.'],
+['GV4','back',[[200,326]],0,22,'middle','명문','命門',['back'],0,'2번 허리뼈 가시돌기 아래, 등 정중선(배꼽 높이 뒤쪽).','허리 뒤 가운데, 배꼽 높이의 뼈 사이 홈이에요.','허리 통증, 허리가 차고 시릴 때.','뼈 위는 세게 누르지 말고, 따뜻한 손바닥을 대 주는 정도로도 충분해요.'],
+['GV16','back',[[200,110]],0,-12,'middle','풍부','風府',['head','neck'],0,'뒷머리 머리카락 경계에서 1촌 위, 뒤통수뼈 바로 아래 정중선의 오목한 곳.','고개를 살짝 숙이고 뒷목 가운데를 위로 훑으면 뒤통수뼈 아래 홈에서 멈춰요.','뒷머리 두통, 목 뻣뻣함, 감기 초기.','목 정중앙 깊은 곳이에요. 아래에서 위로 약하게만 누르세요.'],
+['KI7','back',[[176,734],[224,734]],0,-12,'middle','복류','復溜',['leg'],0,'태계에서 위로 2촌, 아킬레스힘줄 앞쪽.','안쪽 복사뼈 뒤 홈(태계)에서 손가락 세 개 너비 위예요.','붓기, 땀이 너무 많거나 적을 때, 허리 통증.','종아리가 한쪽만 붓고 아프면 바로 진료를 받으세요.'],
+['KI6','back',[[180,776],[220,776]],12,10,'start','조해','照海',['calm','nose'],0,'안쪽 복사뼈 꼭대기에서 아래로 1촌, 오목한 곳.','안쪽 복사뼈 꼭대기에서 엄지 너비 하나만큼 아래로 내려오면 손가락이 쏙 들어가요.','잠들기 어려움, 목이 마르고 아플 때, 생리 불순.','발목을 삐었으면 피하세요.']
+].map(([id,v,mp,lx,ly,la,n,h,pp,preg,loc,find,use,warn])=>({id,v,x:mp[0][0],y:mp[0][1],multi:mp.length>1?mp:null,lx,ly,la,n,h,p:pp,preg,loc,find,use,ev:EV0,warn,sec:1}));
+
+const TUNG_EV='동씨침법(董氏奇穴)의 자리예요. 국제 표준 위치가 없어 책마다 위치 설명이 조금씩 달라요. 효과 근거는 주로 시술자의 임상 경험 보고예요.';
+const TUNG=[
+['22.04','hback',[[124,272]],'대백','大白',['back','nose'],1,'손등 엄지 쪽, 둘째 손허리뼈 옆. 자료에 따라 삼간(LI3) 또는 합곡(LI4)과 겹친다고 봐요.','영골과 짝(도마)으로 좌골신경통·허리 통증, 기침·천식.'],
+['22.05','hback',[[150,384]],'영골','靈骨',['back','leg'],1,'손등, 첫째와 둘째 손허리뼈가 만나는 곳의 오목한 데. 합곡보다 손목 쪽.','허리 통증, 좌골신경통, 고관절·다리 통증, 숨참·피로.'],
+['22.06','hback',[[252,282]],'중백','中白',['back'],0,'손등, 넷째와 다섯째 손허리뼈 사이, 손가락 마디에서 손목 쪽으로 0.5촌. 중저(TE3)와 같은 자리.','허리 통증(신허), 피로, 귀 울림, 어지러움, 붓기.'],
+['22.07','hback',[[248,314]],'하백','下白',['back'],0,'중백에서 손목 쪽으로 약 1촌, 같은 뼈 사이 홈.','중백과 짝(도마)으로 함께 써요.'],
+['77.17','front',[[188,630],[212,630]],'천황','天皇',['leg','calm'],0,'정강이 안쪽 위, 정강이뼈 안쪽 끝 아래(음릉천 근처).','삼황(천황·지황·인황)으로 함께 써서 신·비 허약, 피로, 부인과 증상.'],
+['77.18','front',[[187,650],[213,650]],'신관','腎關',['arm','leg'],0,'천황 바로 아래.','삼황 무리의 핵심 자리. 경락 대응으로 오십견에도 써요.'],
+['77.19','front',[[184,680],[216,680]],'지황','地皇',['leg'],0,'정강이 안쪽, 종아리 중간 높이.','삼황과 함께 신·비 허약, 피로.'],
+['77.21','front',[[182,718],[218,718]],'인황','人皇',['leg','period'],0,'정강이 안쪽 아래, 삼음교 근처.','삼황과 함께 신·비 허약, 부인과 증상.'],
+['66.04','front',[[176,776],[224,776]],'화주','火主',['head','calm'],0,'발등, 첫째와 둘째 발허리뼈 사이, 태충 부근.','화경과 짝으로 두통, 두근거림, 가슴 답답함.'],
+['66.05','front',[[160,780],[240,780]],'문금','門金',['head','period','digest'],0,'발등, 둘째와 셋째 발허리뼈 사이, 함곡(ST43) 부근.','편두통·옆머리 두통, 쥐어짜는 복통, 생리통.'],
+['77.01','back',[[165,756],[235,756]],'정근','正筋',['neck','back'],0,'아킬레스힘줄 위, 발꿈치뼈 바로 위.','정종과 짝으로 목 뻣뻣함, 척추 통증.'],
+['77.02','back',[[165,730],[235,730]],'정종','正宗',['neck','back'],0,'정근에서 위로 약 2촌, 아킬레스힘줄 위.','정근과 짝으로 목 뻣뻣함, 척추 통증.']
+].map(([code,v,mp,n,h,pp,preg,loc,use],i)=>({id:'T'+code,kind:'tung',v,x:mp[0][0],y:mp[0][1],multi:mp.length>1?mp:null,lx:-10,la:'end',n,h,p:pp,preg,code:'동씨 '+code,loc,
+  find:'그림 위치 근처를 손가락으로 눌러 뻐근한 곳을 찾아요.',use,ev:TUNG_EV,
+  warn:preg?'동씨침 자료에 임신 중 침을 놓지 말라고 적힌 자리예요. 동씨침은 원래 침으로 놓는 방법이라 집에서는 손가락으로 가볍게 누르는 정도만 하세요.':'동씨침은 원래 침으로 놓는 방법이라 집에서는 손가락으로 가볍게 누르는 정도만 하세요.'}));
+
+/* 동의보감 침구편 원문 (위키문헌 동의보감/침구편, 『銅人』 인용) */
+const DGBG={
+ LI4:'「在手大指次指岐骨間陷中」 엄지와 검지 사이 갈라진 뼈 사이의 오목한 곳. / 「姙婦不可刺, 損胎氣」 임신부에게는 놓지 말라, 태기를 상한다.',
+ ST36:'「膝下三寸 … 大筋內宛宛中」 무릎 아래 3촌, 정강이뼈 바깥 큰 힘줄 안쪽의 오목한 곳.',
+ BL40:'「… 中央約文中動脈陷中」 오금 가운데 가로 주름 속, 맥이 뛰는 오목한 곳.',
+ PC6:'「在掌後去腕二寸」 손바닥 뒤 손목에서 2촌.',
+ SP6:'「… 故姙娠不可刺」 그러므로 임신 중에는 찌르지 말라.'
+};
+const CLASSIC_SRC='https://ko.wikisource.org/wiki/%EB%8F%99%EC%9D%98%EB%B3%B4%EA%B0%90/%EC%B9%A8%EA%B5%AC%ED%8E%B8';
+const SICHONG={ST36:'사총혈가: 「肚腹三里留」 배의 병은 족삼리에 맡긴다.',BL40:'사총혈가: 「腰背委中求」 허리와 등은 위중에서 구한다.',LU7:'사총혈가: 「頭項尋列缺」 머리와 목은 열결에서 찾는다.',LI4:'사총혈가: 「面口合谷收」 얼굴과 입은 합곡이 거둔다.'};
+
+/* 사암침 정격·승격: 오행 규칙(虛則補其母, 實則瀉其子, 抑官·補讐)으로 계산 */
+const SAAM=[
+['간(LR)','KI10 LR8','LU8 LR4','LU8 LR4','HT8 LR2'],['심(HT)','LR1 HT9','KI10 HT3','KI10 HT3','SP3 HT7'],['비(SP)','HT8 SP2','LR1 SP1','LR1 SP1','LU8 SP5'],
+['폐(LU)','SP3 LU9','HT8 LU10','HT8 LU10','KI10 LU5'],['신(KI)','LU8 KI7','SP3 KI3','SP3 KI3','LR1 KI1'],['심포(PC)','LR1 PC9','KI10 PC3','KI10 PC3','SP3 PC7'],
+['담(GB)','BL66 GB43','LI1 GB44','LI1 GB44','SI5 GB38'],['소장(SI)','GB41 SI3','BL66 SI2','BL66 SI2','ST36 SI8'],['위(ST)','SI5 ST41','GB41 ST43','GB41 ST43','LI1 ST45'],
+['대장(LI)','ST36 LI11','SI5 LI5','SI5 LI5','BL66 LI2'],['방광(BL)','LI1 BL67','ST36 BL40','ST36 BL40','GB41 BL65'],['삼초(TE)','GB41 TE3','BL66 TE2','BL66 TE2','ST36 TE10']];
+const KNAME={LU5:'척택',LU8:'경거',LU9:'태연',LU10:'어제',SP1:'은백',SP2:'대도',SP3:'태백',SP5:'상구',HT3:'소해(少海)',HT7:'신문',HT8:'소부',HT9:'소충',KI1:'용천',KI3:'태계',KI7:'복류',KI10:'음곡',
+ LR1:'대돈',LR2:'행간',LR4:'중봉',LR8:'곡천',PC3:'곡택',PC7:'대릉',PC9:'중충',BL40:'위중',BL65:'속골',BL66:'족통곡',BL67:'지음',GB38:'양보',GB41:'족임읍',GB43:'협계',GB44:'족규음',
+ LI1:'상양',LI2:'이간',LI5:'양계',LI11:'곡지',SI2:'전곡',SI3:'후계',SI5:'양곡',SI8:'소해(小海)',ST36:'족삼리',ST41:'해계',ST43:'함곡',ST45:'여태',TE2:'액문',TE3:'중저',TE10:'천정'};
+const MERCODE={족통곡:'BL66',지음:'BL67',속골:'BL65'};
+
+P.push(...ADD);
 P.forEach(q=>q.kind=q.kind||'main');
-P.unshift(...HM);P.push(...EAR,...MER);
+MER.forEach(q=>{if(MERCODE[q.n])q.code=MERCODE[q.n]});
+P.unshift(...HM);P.push(...EAR,...MER,...TUNG);
 const GEN={b:['e_squint','m_flat'],a:['e_open','m_smile','o_check'],c:['불편한 상태','편해지는 느낌']};
 VIEWS.back.note='몸 뒷면 · 발은 발바닥이 보이게 그렸어요. 아래 버튼으로 방광경 경락선을 켤 수 있어요.';
 
 const $=id=>document.getElementById(id);
-let view='hmap',pur='all',cur='HM7',tm,mer=false;
+let view='hmap',pur='all',cur='HM7',tm,mer=false,tung=false;
 const match=p=>pur==='all'||(pur==='preg'?!!p.preg:p.p.includes(pur));
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('chips').innerHTML=PUR.map(p=>`<button data-k="${p.k}" class="${p.pg?'pg':''}" aria-pressed="${p.k==='all'}">${p.n}</button>`).join('');
 
 function drawPts(){
-  $('pts').innerHTML=P.filter(p=>p.v===view&&(p.kind!=='mer'||mer)).map(p=>{
-    const r=p.kind==='mer'?5.5:p.kind==='ear'?6.5:p.kind==='hm'?9:8;
+  $('pts').innerHTML=P.filter(p=>p.v===view&&(p.kind!=='mer'||mer)&&(p.kind!=='tung'||tung)).map(p=>{
+    const r=p.kind==='tung'?7:p.kind==='mer'?5.5:p.kind==='ear'?6.5:p.kind==='hm'?9:8;
     const dots=(p.multi||[[p.x,p.y]]).map(([x,y])=>`<circle class="hit" cx="${x}" cy="${y}" r="${p.kind==='ear'?12:p.kind==='mer'?7:16}"/><circle class="ring" cx="${x}" cy="${y}" r="${r}"/><circle class="d" cx="${x}" cy="${y}" r="${r}"${p.clr?` style="fill:${p.clr}"`:''}/>`).join('');
     let lab;
     if(p.col){const w=40+[...p.n].reduce((a,c)=>a+(/[()]/.test(c)?6:14.5),0),L=p.col==='L',x0=L?92-w:392,ty=p.ty;
       lab=`<path class="lead" d="M${p.x} ${p.y} L${L?92:392} ${ty}"/><g class="pill"><rect x="${x0}" y="${ty-14}" width="${w}" height="28" rx="14"/><circle cx="${x0+14}" cy="${ty}" r="11" fill="${p.clr}"/><g transform="translate(${x0+14} ${ty})">${ICO[p.ico]}</g><text x="${x0+31}" y="${ty+5}">${esc(p.n)}</text></g>`}
     else lab=`<text class="lb" x="${p.x+(p.lx||0)}" y="${p.y+(p.ly||(p.kind==='ear'?4:6))}" text-anchor="${p.la||'start'}">${esc(p.n)}</text>`;
-    return `<g class="pt ${p.kind}${p.side==='i'?' in':''}${match(p)?'':' dim'}${p.id===cur?' on':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)}">${p.col?lab+dots:dots+lab}</g>`;
+    return `<g class="pt ${p.kind}${p.sec?' sec':''}${p.side==='i'?' in':''}${match(p)?(pur!=='all'?' show':''):' dim'}${p.id===cur?' on':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)}"><title>${esc(p.n)}</title>${p.col?lab+dots:dots+lab}</g>`;
   }).join('');
   fitPills();
 }
@@ -612,7 +742,7 @@ function setView(v){
   document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
   $('map').setAttribute('viewBox',V.vb);$('map').style.setProperty('--fs',V.fs+'px');
   $('gBody').style.display=body?'':'none';$('gFront').style.display=v==='front'?'':'none';$('gBack').style.display=v==='back'?'':'none';
-  $('gMer').style.display=v==='back'&&mer?'':'none';$('merBtn').hidden=v!=='back';
+  $('gMer').style.display=v==='back'&&mer?'':'none';$('merBtn').hidden=v!=='back';$('tungBtn').hidden=!['front','back','hback'].includes(v);
   $('jFace').style.display=v==='front'?'':'none';
   $('gFace').style.display=v==='face'?'':'none';$('gEar').style.display=v==='ear'?'':'none';
   $('gHand').style.display=hand?'':'none';
@@ -621,15 +751,18 @@ function setView(v){
   $('viewNote').textContent=V.note;
   drawPts();
 }
+function setTung(on){tung=on;$('tungBtn').setAttribute('aria-pressed',on);$('tungBtn').textContent=on?'동씨기혈 숨기기':'동씨기혈 보기';drawPts()}
 function setMer(on){mer=on;$('map').classList.toggle('merOn',on);$('merBtn').setAttribute('aria-pressed',on);$('merBtn').textContent=on?'방광경 경락선 숨기기':'방광경 경락선 보기';$('gMer').style.display=view==='back'&&on?'':'none';drawPts()}
 function face(ids){document.querySelectorAll('#face .o').forEach(g=>g.style.opacity=ids.includes(g.id)?1:0)}
-const SUB={hm:'손 증상 지도',ear:'귀 반사 지도',mer:'족태양방광경'};
+const SUB={hm:'손 증상 지도',ear:'귀 반사 지도',mer:'족태양방광경',tung:'동씨기혈'};
 function select(id,press){
   const p=P.find(q=>q.id===id);if(!p)return;cur=id;
+  if(p.kind==='tung'&&!tung){tung=true;$('tungBtn').setAttribute('aria-pressed',true);$('tungBtn').textContent='동씨기혈 숨기기'}
   if(p.kind==='mer'&&!mer){mer=true;$('map').classList.add('merOn');$('merBtn').setAttribute('aria-pressed',true);$('merBtn').textContent='방광경 경락선 숨기기'}
   if(p.v!==view)setView(p.v);else{$('gMer').style.display=view==='back'&&mer?'':'none';drawPts()}
   $('pName').textContent=p.h?`${p.n} ${p.h}`:p.n;
-  $('pSub').textContent=p.kind==='main'?p.id:(p.kind==='ear'?`${SUB.ear} · ${p.side==='i'?'귀 안쪽 면':'귀 바깥쪽 면'}`:SUB[p.kind]);
+  $('pSub').textContent=p.kind==='main'?p.id:p.kind==='tung'?`${p.code} · 동씨기혈`:p.kind==='mer'?`${p.code?p.code+' · ':''}족태양방광경`:(p.kind==='ear'?`${SUB.ear} · ${p.side==='i'?'귀 안쪽 면':'귀 바깥쪽 면'}`:SUB[p.kind]);
+  const cl=[DGBG[p.id]?'동의보감 침구편 '+DGBG[p.id]:'',SICHONG[p.id]||''].filter(Boolean);$('clT').hidden=$('pCl').hidden=!cl.length;$('pCl').innerHTML=cl.map(t=>`<span>${esc(t)}</span>`).join('<br>')+(DGBG[p.id]?` <a href="${CLASSIC_SRC}" target="_blank" rel="noopener">원문 보기</a>`:'');
   $('pTags').innerHTML=p.p.map(k=>`<b>${PUR.find(u=>u.k===k).n}</b>`).join('')+(p.preg?'<b class="pg">임신 중 주의</b>':'');
   $('pLoc').textContent=p.loc;$('pFind').textContent=p.find;$('pUse').textContent=p.use;$('pEv').textContent=p.ev;$('pWarn').textContent='주의 · '+p.warn;
   const k=pur!=='all'&&pur!=='preg'&&p.p.includes(pur)?pur:p.p[0];const u=k?PUR.find(q=>q.k===k):GEN;
@@ -641,13 +774,17 @@ $('pts').addEventListener('click',e=>{const g=e.target.closest('.pt');if(!g)retu
 $('pts').addEventListener('keydown',e=>{const g=e.target.closest('.pt');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(g.dataset.id,true)}});
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 $('merBtn').addEventListener('click',()=>setMer(!mer));
+$('tungBtn').addEventListener('click',()=>setTung(!tung));
 $('gBody').addEventListener('click',e=>{const j=e.target.closest('.jump');if(j)setView(j.dataset.to==='face'?'face':(view==='back'?'hback':'hmap'))});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pur=b.dataset.k;
   document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  const vis=P.filter(q=>q.v===view&&match(q)&&(q.kind!=='mer'||mer));const first=pur==='all'?null:(vis[0]||P.find(match));if(first)select(first.id,true);else drawPts()});
+  const vis=P.filter(q=>q.v===view&&match(q)&&(q.kind!=='mer'||mer)&&(q.kind!=='tung'||tung));const first=pur==='all'?null:(vis[0]||P.find(match));if(first)select(first.id,true);else drawPts()});
 function step(d){const list=P.filter(match);let i=list.findIndex(p=>p.id===cur);i=(i+d+list.length)%list.length;select(list[i].id,true)}
+$('saamT').querySelector('tbody').innerHTML=SAAM.map(([org,...cells])=>`<tr><td data-l="장부">${org}</td>${cells.map((c,i)=>`<td data-l="${['정격 · 보','정격 · 사','승격 · 보','승격 · 사'][i]}">${c.split(' ').map(code=>{const t=P.find(q=>q.id===code||q.code===code);const lab=`${KNAME[code]||''} ${code}`;return t?`<button class="code" data-pid="${t.id}">${lab}</button>`:`<span class="code">${lab}</span>`}).join('')}</td>`).join('')}</tr>`).join('');
+$('saamT').addEventListener('click',e=>{const b=e.target.closest('button[data-pid]');if(!b)return;select(b.dataset.pid,true);$('map').scrollIntoView({behavior:'smooth',block:'center'})});
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 setView('hmap');select('HM7',true);
+window.acupointMap={points:P,purposes:PUR,select};
 }
 </script>
 </body>

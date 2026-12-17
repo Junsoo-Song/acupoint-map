@@ -175,7 +175,7 @@ function short(t){return String(t).split(/,|\(|\.(?=\s|$)/)[0]}
 function fig(p,size,big){
  const [W,H]=VB[p.v];const c=(p.multi||[[p.x,p.y]])[0];
  const x0=Math.max(0,Math.min(W-size,c[0]-size/2)),y0=Math.max(0,Math.min(H-size,c[1]-size/2));
- const r=size/(big?22:14),pts=(p.multi||[[p.x,p.y]]).filter(([x,y])=>x>=x0&&x<=x0+size&&y>=y0&&y<=y0+size);
+ const r=size/(big?34:18),pts=(p.multi||[[p.x,p.y]]).filter(([x,y])=>x>=x0&&x<=x0+size&&y>=y0&&y<=y0+size);
  const dots=pts.map(([x,y])=>`${big?`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--acc)" stroke-width="${r/3}" opacity=".35"><animate attributeName="r" values="${r};${r*2.6};${r}" dur="1.8s" repeatCount="indefinite"/></circle>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${p.kind==='tung'?'#7a4fd6':'var(--acc)'}" stroke="#fff" stroke-width="${r/3}"/>`).join('');
  return `<svg viewBox="${x0} ${y0} ${size} ${size}" role="img" aria-label="${esc(p.n)} 위치 그림"><use href="#v-${p.v}" width="${W}" height="${H}"/>${dots}</svg>`;
 }
@@ -231,7 +231,7 @@ function follow(id,i){
  const s=t.steps[i],p=byId[s.p];
  return `${bar(`<span style="font-size:15px;font-weight:600;color:var(--mut)">${esc(t.t)}</span>`,ic('close','그만하기','','closeF'),`<span class="mut" style="padding-right:12px;font-weight:700">${i+1}/${t.steps.length}</span>`)}
  <div class="fol"><h2>${esc(p.n)}<small>${esc(short(p.loc))}</small></h2>
- <div class="figbox"><span class="figlab">${phase==='find'?'① 찾기':'② 누르기'} · ${VNAME[p.v]}</span>${fig(p,p.v==='front'||p.v==='back'?250:p.v==='face'?280:380,1)}</div>
+ <div class="figbox"><span class="figlab">${phase==='find'?'① 찾기':'② 누르기'} · ${VNAME[p.v]}</span>${fig(p,p.v==='front'||p.v==='back'?200:p.v==='face'?280:340,1)}</div>
  <div class="seg"><button id="phF" aria-pressed="${phase==='find'}">① 찾기</button><button id="phP" aria-pressed="${phase==='press'}">② 누르기</button></div>
  ${phase==='find'?`<div class="txt"><ol><li>${esc(p.loc)}</li><li>${esc(p.find)}</li><li>그 근처에서 가장 오목하고 뻐근한 곳을 찾아요.</li></ol></div>`
  :`<div class="timer"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><span class="t" id="tt">${fmt(left)}</span></div>
@@ -256,7 +256,7 @@ function point(id){
  return `${bar('',backBtn,'')}
  <div class="pad"><h2 style="font-size:28px;margin:0;line-height:1.2">${esc(p.n)} <span class="mut" style="font-size:17px;font-weight:600">${esc(p.h||'')} · ${esc(p.code||p.id)}</span></h2></div>
  <div class="tags">${p.preg?'<span class="pg">임신 중 주의</span>':''}<span>${VNAME[p.v]}</span>${p.kind==='tung'?'<span>동씨기혈</span>':''}</div>
- <div class="figbox" style="margin:12px 16px 0">${fig(p,p.v==='front'||p.v==='back'?250:p.v==='face'?280:380,1)}</div>
+ <div class="figbox" style="margin:12px 16px 0">${fig(p,p.v==='front'||p.v==='back'?200:p.v==='face'?280:340,1)}</div>
  <div class="dl"><h3>위치</h3><p>${esc(p.loc)}</p><h3>찾는 법</h3><p>${esc(p.find)}</p><h3>쓰임새</h3><p>${esc(p.use)}</p><h3>근거</h3><p class="mut" style="font-size:14px">${esc(p.ev)}</p>${cl.length?`<h3>고전 원문</h3><p class="mut" style="font-size:14px">${cl.map(esc).join('<br>')} ${CLASSIC[id]?`<a href="${CLASSIC_SRC}" target="_blank" rel="noopener">원문 보기</a>`:''}</p>`:''}</div>
  <div class="warnbox">주의 · ${esc(p.warn)}</div>
  ${ts.length?`<div class="sec">이 자리를 쓰는 테마</div><div class="card">${ts.map(themeRow).join('')}</div>`:''}`;

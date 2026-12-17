@@ -1,0 +1,16 @@
+{
+  "name": "꾹꾹 지압 - 증상별 혈자리 따라 하기",
+  "short_name": "꾹꾹 지압",
+  "description": "증상별로 누를 혈자리와 시간을 그림과 타이머로 안내하는 지압 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f1ea",
+  "theme_color": "#f7f1ea",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
